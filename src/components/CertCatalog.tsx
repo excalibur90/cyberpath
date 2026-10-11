@@ -1,0 +1,248 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { ChatPanel } from "@/components/ChatPanel";
+import { GoalButton } from "@/components/GoalButton";
+import { SectionTitle, btn } from "@/components/ui";
+import { PRICES_CHECKED_ON, budgetTips, certifications, comparisons } from "@/data/certifications";
+import { tracks } from "@/data/tracks";
+import { CERT_LEVEL_LABEL, EXAM_FORMAT_LABEL, type CertLevel, type Certification } from "@/lib/types";
+
+const BUDGETS = [
+  { value: Infinity, label: "Tous les budgets" },
+  { value: 0, label: "Gratuit" },
+  { value: 200, label: "Jusqu'à 200 $" },
+  { value: 500, label: "Jusqu'à 500 $" },
+  { value: 1000, label: "Jusqu'à 1 000 $" },
+];
+
+const SORTS = {
+  level: { label: "Trier par niveau", fn: (a: Certification, b: Certification) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] },
+  price: { label: "Trier par prix", fn: (a: Certification, b: Certification) => a.priceUsd - b.priceUsd },
+  fr: { label: "Trier par reconnaissance en France", fn: (a: Certification, b: Certification) => b.recognitionFr - a.recognitionFr },
+  handsOn: { label: "Trier par côté pratique", fn: (a: Certification, b: Certification) => b.handsOn - a.handsOn },
+};
+const LEVEL_ORDER: Record<CertLevel, number> = { entree: 0, intermediaire: 1, avance: 2, expert: 3 };
+
+const select = "select-plain cursor-pointer py-1 text-sm text-muted outline-none hover:text-text";
+const link = "text-text underline decoration-border underline-offset-4 hover:decoration-text";
+
+export function CertCatalog() {
+  const [track, setTrack] = useState("all");
+  const [level, setLevel] = useState<"all" | CertLevel>("all");
+  const [budget, setBudget] = useState(Infinity);
+  const [practicalOnly, setPracticalOnly] = useState(false);
+  const [sort, setSort] = useState<keyof typeof SORTS>("level");
+  const [compare, setCompare] = useState<string[]>([]);
+
+  const list = useMemo(
+    () =>
+      certifications
+        .filter((c) => track === "all" || c.tracks.includes(track))
+        .filter((c) => level === "all" || c.level === level)
+        .filter((c) => c.priceUsd <= budget)
+        .filter((c) => !practicalOnly || c.format === "pratique")
+        .sort(SORTS[sort].fn),
+    [track, level, budget, practicalOnly, sort],
+  );
+
+  const toggleCompare = (id: string) =>
+    setCompare((c) => (c.includes(id) ? c.filter((x) => x !== id) : c.length >= 3 ? c : [...c, id]));
+  const compared = compare.map((id) => certifications.find((c) => c.id === id)!);
+
+  return (
+    <div className="flex flex-col gap-20">
+      <section>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border pb-3">
+          <select aria-label="Parcours" value={track} onChange={(e) => setTrack(e.target.value)} className={select}>
+            <option value="all">Tous les parcours</option>
+            {tracks.map((t) => (
+              <option key={t.id} value={t.id}>{t.title}</option>
+            ))}
+          </select>
+          <select aria-label="Niveau" value={level} onChange={(e) => setLevel(e.target.value as typeof level)} className={select}>
+            <option value="all">Tous les niveaux</option>
+            {Object.entries(CERT_LEVEL_LABEL).map(([id, label]) => (
+              <option key={id} value={id}>{label}</option>
+            ))}
+          </select>
+          <select aria-label="Budget" value={String(budget)} onChange={(e) => setBudget(Number(e.target.value))} className={select}>
+            {BUDGETS.map((b) => (
+              <option key={b.label} value={String(b.value)}>{b.label}</option>
+            ))}
+          </select>
+          <select aria-label="Tri" value={sort} onChange={(e) => setSort(e.target.value as keyof typeof SORTS)} className={select}>
+            {Object.entries(SORTS).map(([id, s]) => (
+              <option key={id} value={id}>{s.label}</option>
+            ))}
+          </select>
+          <label className="flex items-center gap-2 text-sm text-muted">
+            <input type="checkbox" checked={practicalOnly} onChange={(e) => setPracticalOnly(e.target.checked)} className="accent-[var(--text)]" />
+            Examens pratiques
+          </label>
+        </div>
+        <p className="mt-3 text-xs text-muted">
+          {list.length} certifications · coche jusqu&apos;à 3 lignes pour les comparer · prix relevés en {PRICES_CHECKED_ON}, à vérifier sur le site officiel
+          avant d&apos;acheter
+        </p>
+
+        <ul className="mt-6 divide-y divide-border border-y border-border">
+          {list.map((c) => (
+            <li key={c.id} className="flex gap-4 py-6">
+              <input
+                type="checkbox"
+                aria-label={`Comparer ${c.name}`}
+                checked={compare.includes(c.id)}
+                disabled={!compare.includes(c.id) && compare.length >= 3}
+                onChange={() => toggleCompare(c.id)}
+                className="mt-1.5 self-start accent-[var(--text)]"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                  <Link href={`/certifications/${c.id}`} className="font-medium hover:text-accent">
+                    {c.name}
+                  </Link>
+                  <span className="shrink-0 text-sm tabular-nums">{c.priceDisplay}</span>
+                </div>
+                <p className="mt-1 text-xs text-muted">
+                  {c.vendor} · {CERT_LEVEL_LABEL[c.level]} · {EXAM_FORMAT_LABEL[c.format]}
+                </p>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{c.why}</p>
+                {c.status && <p className="mt-2 text-xs text-warning">{c.status}</p>}
+                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+                  <span>France {c.recognitionFr}/5</span>
+                  <span>International {c.recognitionIntl}/5</span>
+                  <span>Pratique {c.handsOn}/5</span>
+                  <Link href={`/certifications/${c.id}`} className="hover:text-text">Détails →</Link>
+                  <GoalButton certId={c.id} compact />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {compared.length >= 2 && <CompareTable certs={compared} onClear={() => setCompare([])} />}
+
+      <section>
+        <SectionTitle>Analyses comparatives</SectionTitle>
+        <ul className="divide-y divide-border border-y border-border">
+          {comparisons.map((cmp) => (
+            <li key={cmp.id}>
+              <details className="group py-5">
+                <summary className="flex cursor-pointer list-none items-baseline justify-between gap-3">
+                  <span>
+                    <span className="font-medium">{cmp.title}</span>
+                    <span className="mt-0.5 block text-sm text-muted">{cmp.question}</span>
+                  </span>
+                  <span className="text-muted transition-transform group-open:rotate-90" aria-hidden>
+                    ›
+                  </span>
+                </summary>
+                <div className="mt-5 max-w-2xl">
+                  <p className="text-xs text-muted">
+                    {cmp.certIds.map((id, i) => {
+                      const c = certifications.find((x) => x.id === id)!;
+                      return (
+                        <span key={id}>
+                          {i > 0 && " · "}
+                          <Link href={`/certifications/${id}`} className="hover:text-text">{c.name}</Link>
+                        </span>
+                      );
+                    })}
+                  </p>
+                  <ul className="mt-4 flex list-disc flex-col gap-2 pl-5 text-sm leading-relaxed marker:text-muted">
+                    {cmp.analysis.map((a) => (
+                      <li key={a}>{a}</li>
+                    ))}
+                  </ul>
+                  <p className="mt-5 border-l-2 border-accent pl-3 text-sm leading-relaxed">
+                    <span className="font-medium">Verdict. </span>
+                    {cmp.verdict}
+                  </p>
+                </div>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <SectionTitle>Payer moins cher</SectionTitle>
+        <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+          {budgetTips.map((t) => (
+            <div key={t.title}>
+              <dt className="text-sm font-medium">{t.title}</dt>
+              <dd className="mt-1 text-sm leading-relaxed text-muted">{t.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section>
+        <SectionTitle>Conseiller</SectionTitle>
+        <p className="mb-6 max-w-2xl text-sm text-muted">
+          Il connaît ta progression, tes objectifs et tout le catalogue. Demande-lui un plan adapté à ton budget et au métier visé.
+        </p>
+        <ChatPanel
+          kind="advisor"
+          suggestions={[
+            "Je vise un poste d'analyste SOC en France avec 500 € de budget : quel plan sur 12 mois ?",
+            "Je veux devenir consultant GRC : par quoi commencer en sortie de Master 2 ?",
+            "Security+ ou BTL1 en premier, vu ma progression actuelle ?",
+          ]}
+        />
+      </section>
+    </div>
+  );
+}
+
+function CompareTable({ certs, onClear }: { certs: Certification[]; onClear: () => void }) {
+  const rows: { label: string; render: (c: Certification) => React.ReactNode }[] = [
+    { label: "Éditeur", render: (c) => c.vendor },
+    { label: "Niveau", render: (c) => CERT_LEVEL_LABEL[c.level] },
+    { label: "Prix", render: (c) => <span className="font-medium">{c.priceDisplay}</span> },
+    { label: "Ce que couvre le prix", render: (c) => c.priceNote },
+    { label: "Examen", render: (c) => c.exam },
+    { label: "Prérequis", render: (c) => c.prerequisites },
+    { label: "Renouvellement", render: (c) => c.renewal },
+    { label: "Préparation", render: (c) => c.prepWeeks },
+    { label: "Reconnaissance France", render: (c) => `${c.recognitionFr}/5` },
+    { label: "Reconnaissance internationale", render: (c) => `${c.recognitionIntl}/5` },
+    { label: "Côté pratique", render: (c) => `${c.handsOn}/5` },
+    { label: "Difficulté", render: (c) => `${c.difficulty}/5` },
+    { label: "Pour qui", render: (c) => c.forWhom },
+    { label: "Points forts", render: (c) => c.pros.join(" · ") },
+    { label: "Limites", render: (c) => c.cons.join(" · ") },
+  ];
+  return (
+    <section className="animate-fade">
+      <SectionTitle action={<button onClick={onClear} className={btn.ghost}>Vider</button>}>Comparaison</SectionTitle>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[640px] text-left text-sm">
+          <thead>
+            <tr className="border-b border-border">
+              <th className="w-44 py-3 pr-4" />
+              {certs.map((c) => (
+                <th key={c.id} className="py-3 pr-4 align-top font-medium">
+                  <Link href={`/certifications/${c.id}`} className={link}>{c.name}</Link>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.label} className="border-b border-border">
+                <th scope="row" className="py-3 pr-4 align-top text-xs font-normal text-muted">{r.label}</th>
+                {certs.map((c) => (
+                  <td key={c.id} className="py-3 pr-4 align-top leading-relaxed">{r.render(c)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

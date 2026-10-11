@@ -1,0 +1,149 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useProgress } from "@/components/ProgressProvider";
+import { btn } from "@/components/ui";
+import { certifications } from "@/data/certifications";
+import { getTrack } from "@/data/tracks";
+import type { Goal, Profile } from "@/lib/types";
+
+const GOALS: { id: Goal; title: string; text: string }[] = [
+  { id: "soc", title: "Analyste SOC", text: "Détecter, investiguer et répondre aux incidents. Très recherché en France." },
+  { id: "grc", title: "Consultant GRC", text: "ISO 27001, EBIOS RM, NIS2, audit : piloter la sécurité et la conformité." },
+  { id: "cloud", title: "Sécurité du cloud", text: "Sécuriser AWS, Azure et Kubernetes." },
+  { id: "explorer", title: "Je ne sais pas encore", text: "Explorer les trois spécialités avant de choisir." },
+];
+
+const HOURS = [3, 5, 8, 12, 20];
+const BUDGETS = [
+  { value: 0, label: "Rien pour l'instant" },
+  { value: 300, label: "Jusqu'à 300 €" },
+  { value: 800, label: "Jusqu'à 800 €" },
+  { value: 3000, label: "Plus, ou financé" },
+];
+
+const option = (selected: boolean) =>
+  `w-full rounded-md border px-4 py-3 text-left text-sm transition-colors ${selected ? "border-text" : "border-border hover:border-muted"}`;
+
+export default function WelcomePage() {
+  const router = useRouter();
+  const { progress, update, notify } = useProgress();
+  const [step, setStep] = useState(0);
+  const [firstName, setFirstName] = useState(progress.profile?.firstName ?? "");
+  const [goal, setGoal] = useState<Goal | null>(progress.profile?.goal ?? null);
+  const [hours, setHours] = useState(progress.profile?.hoursPerWeek ?? 5);
+  const [budget, setBudget] = useState(progress.profile?.certBudgetEur ?? 300);
+
+  function finish(next: string) {
+    if (!goal) return;
+    const profile: Profile = {
+      firstName: firstName.trim() || undefined,
+      goal,
+      hoursPerWeek: hours,
+      certBudgetEur: budget,
+      startedAt: progress.profile?.startedAt ?? new Date().toISOString(),
+    };
+    // Première certification conseillée : la mieux reconnue de la première étape du parcours visé, dans le budget.
+    const trackId = goal === "explorer" ? "fondamentaux" : goal;
+    const first = getTrack(trackId)!
+      .certPath[0].certIds.map((id) => certifications.find((c) => c.id === id)!)
+      .filter((c) => c.priceUsd * 0.92 <= Math.max(budget, 1) || c.priceUsd === 0)
+      .sort((a, b) => b.recognitionFr - a.recognitionFr)[0];
+    update((p) => ({
+      ...p,
+      profile,
+      certGoals: first && !p.certGoals.includes(first.id) ? [...p.certGoals, first.id] : p.certGoals,
+    }));
+    if (first) notify(`Objectif ajouté : ${first.name}`, "info");
+    router.push(next);
+  }
+
+  const steps = [
+    {
+      title: "Quel métier vises-tu ?",
+      text: "Les Fondamentaux sont toujours inclus. Ton choix fixe l'ordre de ton plan.",
+      body: (
+        <>
+          <label className="block text-sm text-muted">
+            Prénom (facultatif)
+            <input
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              maxLength={40}
+              className="mt-1.5 block w-full max-w-xs rounded-md border border-border bg-bg px-3 py-2 text-sm text-text outline-none focus:border-text"
+            />
+          </label>
+          <ul className="mt-6 flex flex-col gap-2">
+            {GOALS.map((g) => (
+              <li key={g.id}>
+                <button onClick={() => setGoal(g.id)} className={option(goal === g.id)}>
+                  <span className="font-medium">{g.title}</span>
+                  <span className="mt-0.5 block text-muted">{g.text}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ),
+    },
+    {
+      title: "Combien de temps par semaine ?",
+      text: "Mieux vaut 5 heures tenues chaque semaine que 15 heures abandonnées au bout d'un mois.",
+      body: (
+        <div className="flex gap-6 text-4xl font-semibold tabular-nums tracking-tight">
+          {HOURS.map((h) => (
+            <button key={h} onClick={() => setHours(h)} aria-pressed={hours === h} className={hours === h ? "text-text" : "text-border hover:text-muted"}>
+              {h}
+            </button>
+          ))}
+          <span className="self-end pb-1 text-sm font-normal text-muted">heures</span>
+        </div>
+      ),
+    },
+    {
+      title: "Quel budget pour les certifications ?",
+      text: "Pour te proposer des objectifs réalistes. Modifiable à tout moment.",
+      body: (
+        <ul className="flex flex-col gap-2">
+          {BUDGETS.map((b) => (
+            <li key={b.value}>
+              <button onClick={() => setBudget(b.value)} className={option(budget === b.value)}>
+                {b.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ),
+    },
+  ];
+  const current = steps[step];
+
+  return (
+    <div className="mx-auto max-w-xl">
+      <p className="text-xs tabular-nums text-muted">
+        {step + 1} / {steps.length}
+      </p>
+      <div key={step} className="animate-fade">
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight">{current.title}</h1>
+        <p className="mt-2 text-sm text-muted">{current.text}</p>
+        <div className="mt-8">{current.body}</div>
+      </div>
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
+        <button onClick={() => setStep(step - 1)} disabled={step === 0} className={`${btn.ghost} -ml-2`}>
+          ← Retour
+        </button>
+        {step < steps.length - 1 ? (
+          <button onClick={() => setStep(step + 1)} disabled={step === 0 && !goal} className={btn.primary}>
+            Continuer
+          </button>
+        ) : (
+          <div className="flex flex-wrap gap-3">
+            <button onClick={() => finish("/plan")} className={btn.secondary}>Voir mon plan</button>
+            <button onClick={() => finish("/diagnostic")} className={btn.primary}>Passer le test de positionnement</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

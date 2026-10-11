@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import { CommandPalette } from "@/components/CommandPalette";
+import { Nav } from "@/components/Nav";
+import { Overlays } from "@/components/Overlays";
+import { ProgressProvider } from "@/components/ProgressProvider";
+import { THEME_SCRIPT } from "@/components/ThemeToggle";
+import "./globals.css";
+
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+
+export const metadata: Metadata = {
+  title: "CyberPath",
+  description: "Apprendre la cybersécurité pas à pas, avec un tuteur IA, une veille intégrée et un guide des certifications.",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    // Le thème est appliqué par un script avant l'hydratation : l'attribut peut donc différer du rendu serveur.
+    <html lang="fr" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="min-h-full font-sans">
+        <ProgressProvider>
+          <div className="flex min-h-screen flex-col md:flex-row">
+            <Nav />
+            <main className="min-w-0 flex-1 px-5 py-8 md:px-12 md:py-14">
+              <div className="mx-auto max-w-4xl">{children}</div>
+            </main>
+          </div>
+          <CommandPalette />
+          <Overlays />
+        </ProgressProvider>
+      </body>
+    </html>
+  );
+}
