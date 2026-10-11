@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useProgress } from "@/components/ProgressProvider";
-import { LevelBadge, PageHeader, ProgressBar } from "@/components/ui";
+import { LearnHeader } from "@/components/LearnTabs";
+import { LevelBadge, ProgressBar } from "@/components/ui";
 import { tracks } from "@/data/tracks";
 import { trackCompletion, trackLevel } from "@/lib/learning";
 
@@ -11,10 +12,7 @@ export default function ParcoursPage() {
   const goal = progress.profile?.goal;
   return (
     <div className="animate-fade">
-      <PageHeader
-        title="Parcours"
-        subtitle="Commence par les Fondamentaux, puis ta spécialité. Chaque module suit 5 étapes et se valide par un quiz à 80 %."
-      />
+      <LearnHeader intro="Commence par les Fondamentaux, puis ta spécialité. Chaque module suit 5 étapes et se valide par un quiz à 80 %." />
       <ul className="divide-y divide-border border-y border-border">
         {tracks.map((t) => {
           const c = trackCompletion(progress, t);

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { findModule } from "@/data/tracks";
+import { isPreparing } from "@/lib/ai/batch";
 import { ERROR_MARK, streamText } from "@/lib/ai/provider";
 import { lessonPrompt, lessonSystem } from "@/lib/ai/prompts";
 import { parseBody, textStream } from "@/lib/api";
@@ -12,11 +13,13 @@ export async function GET(req: Request) {
   const found = findModule(params.get("moduleId") ?? "");
   const v = variant.safeParse(params.get("variant"));
   if (!found || !v.success) return Response.json({ error: "Requête invalide" }, { status: 400 });
+  // Récupère d'abord une éventuelle préparation en lot terminée.
+  const preparing = await isPreparing(`lesson_${v.data}_${found.module.id}`);
   const [current, other] = await Promise.all([
     getLesson(found.module.id, v.data),
     getLesson(found.module.id, v.data === "complet" ? "essentiel" : "complet"),
   ]);
-  return Response.json({ markdown: current, otherAvailable: other !== null });
+  return Response.json({ markdown: current, otherAvailable: other !== null, preparing: !current && preparing });
 }
 
 export async function POST(req: Request) {

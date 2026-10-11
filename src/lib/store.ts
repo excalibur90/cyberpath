@@ -1,7 +1,7 @@
 import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
-import type { Bank, Progress, Settings, UsageEntry, VeilleFeed } from "./types";
+import type { Bank, PrepBatch, Progress, Settings, UsageEntry, VeilleFeed } from "./types";
 
 // Stockage local en fichiers JSON : l'application est mono-utilisateur et tourne sur ton poste.
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -22,8 +22,6 @@ export const EMPTY_PROGRESS: Progress = {
   cards: {},
   xp: 0,
   activity: {},
-  badges: [],
-  counters: { reviews: 0, articlesRead: 0, tutorMessages: 0, expressPassed: 0 },
   notes: {},
   veille: { read: [], saved: [] },
 };
@@ -57,7 +55,7 @@ export async function getProgress(): Promise<Progress> {
   const stored = await readFile<Partial<Progress>>(dir("progress.json"));
   const base = structuredClone(EMPTY_PROGRESS);
   // Les champs ajoutés dans les nouvelles versions reçoivent leur valeur par défaut.
-  return { ...base, ...stored, counters: { ...base.counters, ...stored?.counters }, veille: { ...base.veille, ...stored?.veille } };
+  return { ...base, ...stored, veille: { ...base.veille, ...stored?.veille } };
 }
 
 export const saveProgress = (p: Progress) => locked(() => writeFile(dir("progress.json"), p));
@@ -130,3 +128,11 @@ export async function getVeilleText(kind: "explain" | "digest", key: string): Pr
 
 export const saveVeilleText = (kind: "explain" | "digest", key: string, md: string) =>
   writeFile(dir("veille", kind, `${safeName(key)}.md`), md);
+
+// ───────────── Préparations en lot (API Batch) ─────────────
+
+export async function getBatches(): Promise<PrepBatch[]> {
+  return (await readFile<PrepBatch[]>(dir("batches.json"))) ?? [];
+}
+
+export const saveBatches = (batches: PrepBatch[]) => locked(() => writeFile(dir("batches.json"), batches.slice(-50)));

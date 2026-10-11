@@ -21,7 +21,7 @@ const RATINGS: { value: Rating; label: string; hint: string }[] = [
 
 /** Session de révision espacée : on se teste avant de voir la réponse (rappel actif), puis on s'auto-évalue. */
 export function Flashcards({ deck, onFinish }: { deck: DeckCard[]; onFinish?: () => void }) {
-  const { update, notify } = useProgress();
+  const { update } = useProgress();
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [stats, setStats] = useState({ done: 0, good: 0 });
@@ -38,7 +38,6 @@ export function Flashcards({ deck, onFinish }: { deck: DeckCard[]; onFinish?: ()
             ...p,
             cards: { ...p.cards, [current.card.id]: reviewCard(p.cards[current.card.id], rating, now) },
             concepts: { ...p.concepts, [k]: updateMastery(p.concepts[k], rating >= 2, now, 0.5) },
-            counters: { ...p.counters, reviews: p.counters.reviews + 1 },
           },
           XP.cardReview,
           now,
@@ -48,12 +47,11 @@ export function Flashcards({ deck, onFinish }: { deck: DeckCard[]; onFinish?: ()
       setStats(next);
       setFlipped(false);
       if (index + 1 >= deck.length) {
-        notify(`+${next.done * XP.cardReview} XP · ${next.done} carte(s) révisée(s)`, "xp");
         onFinish?.();
       }
       setIndex(index + 1);
     },
-    [current, flipped, update, stats, index, deck.length, notify, onFinish],
+    [current, flipped, update, stats, index, deck.length, onFinish],
   );
 
   useEffect(() => {

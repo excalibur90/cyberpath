@@ -92,8 +92,14 @@ export default function VeillePage() {
     award(XP.articleRead, "article de veille", (p) => ({
       ...p,
       veille: { ...p.veille, read: [...p.veille.read, item.id].slice(-2000) },
-      counters: { ...p.counters, articlesRead: p.counters.articlesRead + 1 },
     }));
+  }
+
+  // Marque d'un coup comme lus les articles affichés (sans XP : ils n'ont pas été lus).
+  function markAllRead() {
+    const ids = items.filter((i) => !read.has(i.id)).map((i) => i.id);
+    if (!ids.length) return;
+    update((p) => ({ ...p, veille: { ...p.veille, read: [...p.veille.read, ...ids].slice(-2000) } }));
   }
 
   function toggleSave(item: VeilleItem) {
@@ -107,6 +113,7 @@ export default function VeillePage() {
   }
 
   const goal = progress.profile?.goal;
+  const unread = items.filter((i) => !read.has(i.id)).length;
 
   return (
     <div className="animate-fade">
@@ -165,6 +172,9 @@ export default function VeillePage() {
             <input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} className="accent-[var(--accent)]" />
             Non lus
           </label>
+          <button onClick={markAllRead} className="text-muted hover:text-text">
+            Tout marquer comme lu{unread ? ` (${unread})` : ""}
+          </button>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}

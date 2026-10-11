@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ChatPanel } from "@/components/ChatPanel";
 import { GoalButton } from "@/components/GoalButton";
-import { SectionTitle, btn } from "@/components/ui";
+import { useProgress } from "@/components/ProgressProvider";
+import { ProgressBar, SectionTitle, btn } from "@/components/ui";
 import { PRICES_CHECKED_ON, budgetTips, certifications, comparisons } from "@/data/certifications";
 import { tracks } from "@/data/tracks";
 import { CERT_LEVEL_LABEL, EXAM_FORMAT_LABEL, type CertLevel, type Certification } from "@/lib/types";
@@ -50,9 +51,34 @@ export function CertCatalog() {
   const toggleCompare = (id: string) =>
     setCompare((c) => (c.includes(id) ? c.filter((x) => x !== id) : c.length >= 3 ? c : [...c, id]));
   const compared = compare.map((id) => certifications.find((c) => c.id === id)!);
+  const { progress } = useProgress();
+  const goals = certifications.filter((c) => progress.certGoals.includes(c.id));
 
   return (
     <div className="flex flex-col gap-20">
+      {goals.length > 0 && (
+        <section>
+          <SectionTitle>Mes objectifs</SectionTitle>
+          <ul className="divide-y divide-border border-y border-border">
+            {goals.map((c) => {
+              const mods = tracks.filter((t) => c.tracks.includes(t.id)).flatMap((t) => t.modules);
+              const done = mods.filter((m) => progress.modules[m.id]?.status === "valide").length;
+              return (
+                <li key={c.id} className="grid gap-3 py-4 sm:grid-cols-[1fr_14rem] sm:items-center sm:gap-10">
+                  <div>
+                    <Link href={`/certifications/${c.id}`} className="font-medium hover:text-accent">{c.name}</Link>
+                    <p className="mt-0.5 text-xs text-muted">
+                      {c.priceDisplay} · préparation {c.prepWeeks}
+                    </p>
+                  </div>
+                  <ProgressBar value={mods.length ? (done / mods.length) * 100 : 0} label={`${done}/${mods.length} modules liés validés`} />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
       <section>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border pb-3">
           <select aria-label="Parcours" value={track} onChange={(e) => setTrack(e.target.value)} className={select}>

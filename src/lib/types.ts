@@ -156,8 +156,6 @@ export interface Progress {
   xp: number;
   /** XP gagnés par jour (clé AAAA-MM-JJ, heure locale). */
   activity: Record<string, number>;
-  badges: string[];
-  counters: { reviews: number; articlesRead: number; tutorMessages: number; expressPassed: number };
   notes: Record<string, string>;
   veille: { read: string[]; saved: string[] };
 }
@@ -239,6 +237,17 @@ export interface UsageSummary {
   calls: number;
   byTask: Partial<Record<AITask, { cost: number; calls: number }>>;
   cacheReadTokens: number;
+}
+
+/** Préparation à l'avance de leçons et de banques, envoyée à l'API Batch (moitié prix). */
+export interface PrepBatch {
+  id: string;
+  createdAt: string;
+  status: "en_cours" | "termine";
+  estimate: number;
+  cost?: number;
+  endedAt?: string;
+  items: { customId: string; moduleId: string; kind: "lesson" | "bank"; variant?: "essentiel" | "complet"; result?: "ok" | "erreur" }[];
 }
 
 // ───────────── Veille ─────────────

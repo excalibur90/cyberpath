@@ -22,6 +22,14 @@ const MODES: { id: TutorMode; label: string; hint: string }[] = [
 /** Nombre maximal de messages renvoyés à l'IA : borne la taille (et le coût) de chaque requête. */
 const HISTORY_LIMIT = 12;
 
+/** Relances en un clic : les demandes les plus fréquentes sans rien taper. */
+const FOLLOW_UPS = [
+  { label: "Plus simple", prompt: "Réexplique plus simplement : une analogie d'abord, puis la version technique exacte." },
+  { label: "Un exemple concret", prompt: "Donne-moi un exemple concret tiré du terrain (commande, extrait de log ou cas d'entreprise)." },
+  { label: "Vérifie que j'ai compris", prompt: "Pose-moi une question pour vérifier que j'ai compris, sans donner la réponse." },
+  { label: "Résume en 3 points", prompt: "Résume l'essentiel en 3 points à retenir." },
+];
+
 function trimHistory(history: ChatMessage[]) {
   const recent = history.slice(-HISTORY_LIMIT);
   // L'API exige que la conversation commence par un message de l'utilisateur.
@@ -91,10 +99,7 @@ export function ChatPanel(props: Props) {
       const next: ChatMessage[] = [...history, { role: "assistant", content: answer }];
       setMessages(next);
       local.set(storageKey, next);
-      award(XP.tutorMessage, "question posée", (p) => ({
-        ...p,
-        counters: { ...p.counters, tutorMessages: p.counters.tutorMessages + 1 },
-      }));
+      award(XP.tutorMessage, "question posée");
       if (props.kind === "tutor") updateModule(props.moduleId, (m) => ({ ...m, tutorTurns: (m.tutorTurns ?? 0) + 1 }));
     } catch (e) {
       if ((e as Error).name !== "AbortError") setError((e as Error).message);
@@ -164,6 +169,16 @@ export function ChatPanel(props: Props) {
         {pending && <Bubble message={{ role: "assistant", content: pending }} />}
         {busy && !pending && <p className="text-sm text-muted">Le tuteur réfléchit…</p>}
       </div>
+
+      {props.kind === "tutor" && !busy && messages.at(-1)?.role === "assistant" && (
+        <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs">
+          {FOLLOW_UPS.map((f) => (
+            <button key={f.label} onClick={() => send(f.prompt)} className="text-muted hover:text-text">
+              {f.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {error && <p className="text-sm text-danger">{error}</p>}
 

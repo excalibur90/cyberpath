@@ -1,39 +1,22 @@
 import { z } from "zod";
 import { findModule } from "@/data/tracks";
+import { isPreparing } from "@/lib/ai/batch";
 import { generateObject } from "@/lib/ai/provider";
 import { bankPrompt, bankSystem } from "@/lib/ai/prompts";
 import { parseBody } from "@/lib/api";
+import { bankSchema, mergeBank } from "@/lib/bank";
 import { getBank, saveBank } from "@/lib/store";
 import type { Bank } from "@/lib/types";
 
 // Une génération à la fois par module, même en cas de double clic.
 const pending = new Map<string, Promise<Bank>>();
 
-function schemaFor(concepts: string[]) {
-  // La notion est contrainte à la liste du module : la maîtrise par notion reste cohérente.
-  const concept = z.enum(concepts as [string, ...string[]]);
-  // Pas de min/max dans le schéma : ces contraintes ne sont pas toutes prises en charge
-  // par les sorties structurées. Les tailles sont vérifiées après coup.
-  return z.object({
-    questions: z.array(
-      z.object({
-        level: z.number().int(),
-        concept,
-        question: z.string(),
-        options: z.array(z.string()),
-        answerIndex: z.number().int(),
-        explanation: z.string(),
-      }),
-    ),
-    open: z.array(z.object({ question: z.string(), expectedPoints: z.array(z.string()) })),
-    cards: z.array(z.object({ concept, front: z.string(), back: z.string() })),
-  });
-}
-
 export async function GET(req: Request) {
   const found = findModule(new URL(req.url).searchParams.get("moduleId") ?? "");
   if (!found) return Response.json({ error: "Module inconnu" }, { status: 404 });
-  return Response.json({ bank: await getBank(found.module.id) });
+  const preparing = await isPreparing(`bank_${found.module.id}`);
+  const bank = await getBank(found.module.id);
+  return Response.json({ bank, preparing: !bank && preparing });
 }
 
 /** Crée la banque du module, ou l'enrichit de nouvelles questions quand l'élève les a toutes vues. */
@@ -51,28 +34,9 @@ export async function POST(req: Request) {
       task: "bank",
       system: bankSystem(),
       prompt: bankPrompt(track, module, existing?.questions.map((q) => q.question.slice(0, 140)) ?? []),
-      schema: schemaFor(module.concepts),
+      schema: bankSchema(module),
     });
-    const base: Bank = existing ?? { moduleId: module.id, generatedAt: new Date().toISOString(), questions: [], open: [], cards: [] };
-    const qStart = base.questions.length;
-    const oStart = base.open.length;
-    const cStart = base.cards.length;
-    const bank: Bank = {
-      ...base,
-      generatedAt: new Date().toISOString(),
-      questions: [
-        ...base.questions,
-        ...generated.questions
-          .filter((q) => q.options.length === 4 && q.answerIndex >= 0 && q.answerIndex < 4)
-          .map((q, i) => ({ ...q, level: Math.min(3, Math.max(1, q.level)), id: `${module.id}-q${qStart + i + 1}` })),
-      ],
-      open: [
-        ...base.open,
-        ...generated.open.filter((o) => o.expectedPoints.length > 0).map((o, i) => ({ ...o, id: `${module.id}-o${oStart + i + 1}` })),
-      ],
-      cards: [...base.cards, ...generated.cards.map((c, i) => ({ ...c, id: `${module.id}-c${cStart + i + 1}` }))],
-    };
-    if (bank.questions.length - qStart < 6) throw new Error("La banque générée est incomplète. Réessaie.");
+    const bank = mergeBank(module, existing, generated);
     await saveBank(bank);
     return bank;
   };

@@ -284,8 +284,6 @@ export default function SettingsPage() {
                 cards: {},
                 xp: 0,
                 activity: {},
-                badges: [],
-                counters: { reviews: 0, articlesRead: 0, tutorMessages: 0, expressPassed: 0 },
                 notes: {},
                 veille: { read: [], saved: [] },
               }));

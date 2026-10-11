@@ -10,13 +10,16 @@ export function useBank(moduleId: string) {
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
+  const [preparing, setPreparing] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     fetch(`/api/bank?moduleId=${encodeURIComponent(moduleId)}`)
       .then((r) => r.json())
-      .then((d: { bank: Bank | null }) => {
-        if (!cancelled) setBank(d.bank);
+      .then((d: { bank: Bank | null; preparing?: boolean }) => {
+        if (cancelled) return;
+        setBank(d.bank);
+        setPreparing(Boolean(d.preparing));
       })
       .catch(() => {})
       .finally(() => {
@@ -45,5 +48,5 @@ export function useBank(moduleId: string) {
     [moduleId],
   );
 
-  return { bank, loading, generating, error, generate };
+  return { bank, loading, generating, error, generate, preparing };
 }

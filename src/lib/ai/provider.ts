@@ -20,7 +20,7 @@ function fallbackParams(model: string) {
 const CACHED_TASKS: AITask[] = ["tutor", "advisor"];
 
 let client: Anthropic | null = null;
-function claude() {
+export function claude() {
   if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
     throw new AIError(
       "Aucune clé API Claude trouvée. Ajoute ANTHROPIC_API_KEY dans le fichier .env.local puis redémarre l'application, ou choisis l'IA locale dans les paramètres.",
@@ -54,26 +54,37 @@ export async function usageSummary(): Promise<UsageSummary> {
   };
 }
 
-async function checkBudget(settings: Settings) {
+/** Refuse l'appel si le budget du mois est atteint (ou serait dépassé par une dépense prévue). */
+export async function checkBudget(settings: Settings, upcoming = 0) {
   const { total } = await usageSummary();
-  if (total >= settings.monthlyBudgetUsd) {
+  if (total + upcoming >= settings.monthlyBudgetUsd) {
     throw new AIError(
       `Budget mensuel atteint (${formatUsd(total)} sur ${formatUsd(settings.monthlyBudgetUsd)}). Augmente-le dans les paramètres, ou passe sur l'IA locale gratuite.`,
     );
   }
 }
 
-async function track(task: AITask, model: string, usage: Anthropic.Beta.BetaUsage) {
+interface UsageLike {
+  input_tokens: number;
+  output_tokens: number;
+  cache_read_input_tokens?: number | null;
+  cache_creation_input_tokens?: number | null;
+}
+
+/** Enregistre la dépense d'un appel. `factor` vaut 0,5 pour l'API Batch (moitié prix). */
+export async function track(task: AITask, model: string, usage: UsageLike, factor = 1) {
   const u = {
     input: usage.input_tokens,
     output: usage.output_tokens,
     cacheRead: usage.cache_read_input_tokens ?? 0,
     cacheWrite: usage.cache_creation_input_tokens ?? 0,
   };
-  await recordUsage({ at: new Date().toISOString(), task, model, ...u, cost: costOf(model, u) });
+  const cost = costOf(model, u) * factor;
+  await recordUsage({ at: new Date().toISOString(), task, model, ...u, cost });
+  return cost;
 }
 
-function describeError(err: unknown, settings: Settings): string {
+export function describeError(err: unknown, settings: Settings): string {
   if (err instanceof AIError) return err.message;
   if (err instanceof Anthropic.AuthenticationError) return "Clé API Claude invalide. Vérifie ANTHROPIC_API_KEY dans .env.local.";
   if (err instanceof Anthropic.RateLimitError) return "Limite de requêtes Claude atteinte. Réessaie dans une minute.";

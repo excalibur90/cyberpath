@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChatPanel, type TutorMode } from "@/components/ChatPanel";
 import { Flashcards } from "@/components/Flashcards";
 import { LessonView } from "@/components/LessonView";
@@ -24,12 +24,21 @@ const STEPS = [
   { label: "Réviser", hint: "Ancrer dans la durée" },
 ];
 
-export function ModuleView({ moduleId }: { moduleId: string }) {
+export function ModuleView({
+  moduleId,
+  initialStep,
+  initialExpress,
+}: {
+  moduleId: string;
+  initialStep?: number;
+  initialExpress?: boolean;
+}) {
   const { track, module } = findModule(moduleId)!;
   const { progress, loaded, update, updateModule, award } = useProgress();
   const bankState = useBank(moduleId);
-  const [step, setStep] = useState<number | null>(null);
-  const [validateMode, setValidateMode] = useState<"quiz" | "express">("quiz");
+  const [step, setStep] = useState<number | null>(initialExpress ? 3 : (initialStep ?? null));
+  const [validateMode, setValidateMode] = useState<"quiz" | "express">(initialExpress ? "express" : "quiz");
+  const stepsRef = useRef<HTMLOListElement>(null);
   const [injected, setInjected] = useState<{ id: number; text: string; mode?: TutorMode } | undefined>();
   const [news, setNews] = useState<VeilleItem[]>([]);
   const [freeReview, setFreeReview] = useState(0);
@@ -80,9 +89,14 @@ export function ModuleView({ moduleId }: { moduleId: string }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function goTo(i: number) {
+    setStep(i);
+    stepsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function startExpress() {
     setValidateMode("express");
-    setStep(3);
+    goTo(3);
   }
 
   return (
@@ -123,7 +137,7 @@ export function ModuleView({ moduleId }: { moduleId: string }) {
       </header>
 
       {/* Les 5 étapes */}
-      <ol className="no-scrollbar mb-8 flex gap-6 overflow-x-auto border-b border-border" aria-label="Étapes du module">
+      <ol ref={stepsRef} className="no-scrollbar mb-8 flex scroll-mt-20 gap-6 overflow-x-auto border-b border-border" aria-label="Étapes du module">
         {STEPS.map((s, i) => (
           <li key={s.label} className="shrink-0">
             <button
@@ -158,6 +172,7 @@ export function ModuleView({ moduleId }: { moduleId: string }) {
             onAsk={(t) => askTutor(t, "explain")}
             onRead={onRead}
           />
+          <NextStep label={STEPS[1].label} onClick={() => goTo(1)} />
         </section>
 
         <section hidden={current !== 1}>
@@ -179,6 +194,7 @@ export function ModuleView({ moduleId }: { moduleId: string }) {
               "Donne-moi un exercice pratique sur ce module",
             ]}
           />
+          <NextStep label={STEPS[2].label} onClick={() => goTo(2)} />
         </section>
 
         <section hidden={current !== 2}>
@@ -242,6 +258,7 @@ export function ModuleView({ moduleId }: { moduleId: string }) {
               <Link href="/veille" className="mt-2 inline-block text-xs text-muted hover:text-text">Toute la veille →</Link>
             </>
           )}
+          <NextStep label={STEPS[3].label} onClick={() => goTo(3)} />
         </section>
 
         <section hidden={current !== 3}>
@@ -271,6 +288,7 @@ export function ModuleView({ moduleId }: { moduleId: string }) {
             bankState={bankState}
             onAskTutor={(t) => askTutor(t, "explain")}
           />
+          <NextStep label={STEPS[4].label} onClick={() => goTo(4)} />
         </section>
 
         <section hidden={current !== 4}>
@@ -358,5 +376,15 @@ function Notes({ moduleId, initial, loaded }: { moduleId: string; initial: strin
         className="mt-3 w-full resize-y rounded-md border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
       />
     </details>
+  );
+}
+
+function NextStep({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <div className="mt-12 flex justify-end border-t border-border pt-6">
+      <button onClick={onClick} className={btn.secondary}>
+        Étape suivante : {label} →
+      </button>
+    </div>
   );
 }

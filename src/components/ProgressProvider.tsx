@@ -1,14 +1,13 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { newlyEarned } from "@/data/badges";
 import { addXp } from "@/lib/learning";
 import type { ModuleProgress, Progress, Settings } from "@/lib/types";
 
 export interface Toast {
   id: number;
   text: string;
-  tone: "xp" | "badge" | "info" | "error";
+  tone: "xp" | "info" | "error";
 }
 
 interface Ctx {
@@ -33,8 +32,6 @@ const EMPTY: Progress = {
   cards: {},
   xp: 0,
   activity: {},
-  badges: [],
-  counters: { reviews: 0, articlesRead: 0, tutorMessages: 0, expressPassed: 0 },
   notes: {},
   veille: { read: [], saved: [] },
 };
@@ -72,18 +69,12 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   const notify = useCallback((text: string, tone: Toast["tone"] = "info") => {
     const id = ++toastId.current;
     setToasts((t) => [...t.slice(-3), { id, text, tone }]);
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), tone === "badge" ? 6000 : 3500);
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3500);
   }, []);
 
   const update = useCallback(
     (fn: (p: Progress) => Progress) => {
-      const now = Date.now();
-      let next = fn(current.current);
-      const earned = newlyEarned(next, now);
-      if (earned.length) {
-        next = { ...next, badges: [...next.badges, ...earned.map((b) => b.id)] };
-        for (const b of earned) notify(`Badge débloqué : ${b.label}`, "badge");
-      }
+      const next = fn(current.current);
       current.current = next;
       setProgress(next);
       // Les sauvegardes sont sérialisées pour que la dernière écriture gagne toujours.
@@ -111,7 +102,8 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     (xp: number, label: string, fn?: (p: Progress) => Progress) => {
       const now = Date.now();
       update((p) => addXp(fn ? fn(p) : p, xp, now));
-      if (xp > 0) notify(`+${xp} XP · ${label}`, "xp");
+      // Seules les vraies étapes (module validé, test réussi) méritent une notification.
+      if (xp >= 50) notify(label.charAt(0).toUpperCase() + label.slice(1), "xp");
     },
     [update, notify],
   );

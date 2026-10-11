@@ -4,35 +4,39 @@ Application web locale pour apprendre la cybersécurité pas à pas : parcours a
 
 ## Ce que contient l'application
 
+Une interface simple, organisée autour de ce qu'on fait chaque jour : **Aujourd'hui**, **Parcours**, **Révision**, **Veille**, **Certifications**. Les paramètres sont en bas de la barre latérale, et tout est accessible par la recherche `Ctrl+K`.
+
+### Aujourd'hui
+La liste des actions utiles du moment, chacune avec son bouton :
+- reprendre le module en cours, directement à la bonne étape ;
+- réviser les cartes dues ;
+- commencer le prochain module du plan, ou le valider par test express s'il est sous ton niveau.
+
+On y trouve aussi le programme de la semaine, les dernières alertes de sécurité et l'avancement par parcours.
+
 ### Apprendre sans perdre de temps
-- **Accueil personnalisé** : métier visé (SOC, GRC, cloud ou exploration), temps disponible, budget. Il en découle un **plan d'étude** recalculé à chaque visite selon ta progression réelle.
-- **Test de positionnement adaptatif** : chaque bonne réponse amène une question plus difficile, chaque erreur une plus simple. Il pose 5 questions par parcours, tirées d'une banque de 40, et estime ton niveau.
-- **Test express** : un module sous ton niveau se valide en 8 questions difficiles, sans refaire le cours.
-- **Leçon « Essentiel » (10 min) ou « Complet » (30 min)** : la version conseillée dépend de ton niveau.
-- **Maîtrise par notion** : chaque réponse met à jour ta maîtrise de la notion concernée, et le tuteur s'y adapte. Il ne réexplique pas ce que tu sais, il insiste sur ce qui est fragile.
+- **Accueil personnalisé** : métier visé, temps disponible, budget. Il en découle un **plan d'étude** recalculé à chaque visite.
+- **Test de positionnement adaptatif** : 5 questions par parcours, de difficulté ajustée à chaque réponse.
+- **Test express** : un module sous ton niveau se valide en 8 questions difficiles.
+- **Leçon « Essentiel » (10 min) ou « Complet » (30 min)**, selon ton niveau.
+- **Maîtrise par notion**, utilisée par le tuteur et par le choix des questions.
 
 ### Un module = 5 étapes
-1. **Découvrir** : la leçon. Surligne un passage pour le faire expliquer par le tuteur.
-2. **Comprendre** : le tuteur, en 5 modes (Explique-moi, Socratique, Exercice noté, Simulation de mission, Libre).
-3. **Pratiquer** : un exercice concret, des ressources gratuites et les actualités liées au module.
-4. **Valider** : un quiz guidé, avec correction immédiate et une question ouverte corrigée par l'IA, ou un test express.
-5. **Réviser** : 10 cartes par module en **répétition espacée** (système de Leitner).
+Découvrir (leçon), Comprendre (tuteur), Pratiquer (exercice et ressources), Valider (quiz ou test express), Réviser (cartes en répétition espacée). Un bouton « Étape suivante » enchaîne les étapes, et chaque étape a son lien direct (`?etape=1` à `5`).
 
-### Motivation
-XP, rangs (de Recrue à Référent cyber), série de jours consécutifs, objectif quotidien, calendrier d’activité et 13 badges, dans une interface sobre et minimaliste.
+### Efficacité
+- **Préparer à l'avance** (page Plan) : les leçons et quiz de la semaine, de 4 semaines ou de tout le plan sont générés en lot par l'API Batch d'Anthropic, **50 % moins cher**, sans attente pendant l'étude.
+- **Quiz au clavier** : 1 à 4 (ou A à D) pour répondre, Entrée pour continuer.
+- **Relances en un clic** dans le tuteur : plus simple, un exemple concret, vérifie que j'ai compris, résume en 3 points.
+- **Surligner un passage** de la leçon pour le faire expliquer.
+- **Ctrl+K** : continuer le module en cours, réviser, ouvrir n'importe quel module, notion ou certification.
+- **Veille** : compteur d'articles non lus et « Tout marquer comme lu ».
 
 ### Veille sécurité intégrée
-- 12 flux gratuits : CERT-FR (alertes, avis, actualités), CNIL, ZATAZ, Le Monde Informatique, WeLiveSecurity, The Hacker News, BleepingComputer, SANS ISC, Krebs, Google Project Zero.
-- Le catalogue **CISA KEV** (vulnérabilités dont l'exploitation est confirmée).
-- Chaque article est relié automatiquement aux modules concernés, et chaque module affiche ses actualités.
-- **« Explique-moi »** : l'IA explique un article (ce qui se passe, l'impact, les réflexes d'un professionnel). L'explication est mise en cache.
-- **Brief de la semaine**, adapté à ton objectif.
+12 flux gratuits (CERT-FR, CNIL, ZATAZ, Le Monde Informatique, WeLiveSecurity, The Hacker News, BleepingComputer, SANS ISC, Krebs, Google Project Zero) et le catalogue **CISA KEV**. Chaque article est relié aux modules concernés. L'IA peut expliquer un article à la demande, et un brief hebdomadaire est disponible (tous deux mis en cache).
 
 ### Certifications
-23 certifications avec prix relevés en octobre 2026, filtres, comparateur, analyses comparatives, feuilles de route et conseiller IA.
-
-### Confort
-Recherche rapide (`Ctrl+K`), thème clair ou sombre, notes par module, export et import de la progression, affichage mobile.
+23 certifications avec prix relevés en octobre 2026 : tes objectifs et leur avancement, filtres, comparateur, analyses comparatives et conseiller IA.
 
 ## Coûts de l'IA, maîtrisés
 
@@ -43,6 +47,7 @@ Recherche rapide (`Ctrl+K`), thème clair ou sombre, notes par module, export et
 | Qualité maximale | Opus 5.5 | Opus 5.5 | Opus 5.5 | Haiku ou Sonnet |
 
 - Leçons, banques de questions, explications de veille et briefs sont générés **une seule fois** puis enregistrés. Quiz, révisions, plan, positionnement et veille sont ensuite **gratuits**.
+- La **préparation en lot** (API Batch) divise par deux le coût des leçons et des quiz.
 - Le cache de prompt de l'API facture à 10 % le contexte déjà envoyé dans les conversations du tuteur.
 - L'historique envoyé au tuteur est limité, et ses réponses sont volontairement courtes.
 - Un **budget mensuel** (10 $ par défaut) bloque les appels au-delà. Les dépenses sont suivies par tâche dans Paramètres.
@@ -89,7 +94,8 @@ Tout reste sur ton poste, dans le dossier `data/` (ignoré par git) :
 - `settings.json` : paramètres ;
 - `lessons/`, `banks/` : contenu généré par l'IA (réutilisé gratuitement) ;
 - `veille/` : cache des flux, explications et briefs ;
-- `usage.json` : historique des dépenses IA.
+- `usage.json` : historique des dépenses IA ;
+- `batches.json` : préparations en lot en cours ou terminées.
 
 Pense à exporter ta progression depuis **Paramètres** de temps en temps.
 
@@ -112,9 +118,9 @@ Pense à exporter ta progression depuis **Paramètres** de temps en temps.
 | Certifications, prix, analyses comparatives | `src/data/certifications.ts` |
 | Test de positionnement | `src/data/diagnostic.ts` |
 | Sources de veille et liens actualité → modules | `src/data/veille.ts` |
-| Badges | `src/data/badges.ts` |
 | Moteur pédagogique (maîtrise, révision espacée, plan, adaptation) | `src/lib/learning.ts` |
 | Modèles et coûts par tâche | `src/lib/pricing.ts` |
+| Préparation en lot (API Batch) | `src/lib/ai/batch.ts` |
 | Prompts du tuteur, des leçons, des quiz et de la veille | `src/lib/ai/prompts.ts` |
 
 Les prix des certifications changent souvent : vérifie-les sur les sites officiels et mets à jour `PRICES_CHECKED_ON` quand tu les rafraîchis.

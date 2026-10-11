@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useProgress } from "@/components/ProgressProvider";
-import { LevelBadge, PageHeader, ProgressBar, btn, card } from "@/components/ui";
+import { LearnHeader } from "@/components/LearnTabs";
+import { LevelBadge, ProgressBar, btn, card } from "@/components/ui";
 import { diagnosticQuestions as rawQuestions, type DiagnosticQuestion } from "@/data/diagnostic";
 import { tracks } from "@/data/tracks";
 import { DIAG_PER_TRACK, XP, levelFromTheta, nextTheta, pickDiagnosticQuestion, recommendFor } from "@/lib/learning";
@@ -110,10 +111,7 @@ export default function DiagnosticPage() {
   if (phase === "intro") {
     return (
       <div>
-        <PageHeader
-          title="Test de positionnement"
-          subtitle="Un test adaptatif : chaque bonne réponse amène une question plus difficile, chaque erreur une plus simple. 5 questions par parcours suffisent à estimer ton niveau, pour que tu ne perdes pas de temps sur ce que tu sais déjà."
-        />
+        <LearnHeader intro="Un test adaptatif : chaque bonne réponse amène une question plus difficile, chaque erreur une plus simple. 5 questions par parcours suffisent à estimer ton niveau, pour que tu ne perdes pas de temps sur ce que tu sais déjà." />
         <div className={`${card} flex flex-col gap-4`}>
           <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
             <li>{TOTAL} questions, environ 10 minutes, gratuit (aucun appel IA).</li>
@@ -136,7 +134,7 @@ export default function DiagnosticPage() {
     const levels = progress.diagnostic.levels;
     return (
       <div className="animate-fade">
-        <PageHeader title="Ton positionnement" subtitle="Ton plan d'étude et le tuteur s'adaptent maintenant à ces niveaux." />
+        <LearnHeader intro="Ton positionnement est enregistré : ton plan d'étude et le tuteur s'adaptent maintenant à ces niveaux." />
         <div className="grid gap-4 md:grid-cols-2">
           {tracks.map((t) => {
             const lvl = levels[t.id];

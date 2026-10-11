@@ -4,12 +4,11 @@ import { useProgress } from "@/components/ProgressProvider";
 
 const DOT = {
   xp: "bg-accent",
-  badge: "bg-text",
   info: "bg-muted",
   error: "bg-danger",
 };
 
-/** Notifications discrètes (XP, badges, erreurs) en bas à droite. */
+/** Notifications discrètes (étapes franchies, erreurs) en bas à droite. */
 export function Overlays() {
   const { toasts } = useProgress();
   return (

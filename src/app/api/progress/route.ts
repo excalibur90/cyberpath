@@ -43,13 +43,6 @@ const progressSchema = z.object({
   ),
   xp: z.number().min(0),
   activity: z.record(z.string().max(10), z.number().min(0)),
-  badges: z.array(id).max(100),
-  counters: z.object({
-    reviews: z.number().int().min(0),
-    articlesRead: z.number().int().min(0),
-    tutorMessages: z.number().int().min(0),
-    expressPassed: z.number().int().min(0),
-  }),
   notes: z.record(id, z.string().max(20_000)),
   veille: z.object({ read: z.array(id).max(2000), saved: z.array(id).max(500) }),
 });

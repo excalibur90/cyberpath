@@ -31,6 +31,7 @@ export function LessonView({
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [preparing, setPreparing] = useState(false);
   const [selection, setSelection] = useState<{ text: string; x: number; y: number } | null>(null);
   const abort = useRef<AbortController | null>(null);
   const container = useRef<HTMLDivElement>(null);
@@ -40,8 +41,10 @@ export function LessonView({
     let cancelled = false;
     fetch(`/api/ai/lesson?moduleId=${encodeURIComponent(moduleId)}&variant=${variant}`)
       .then((r) => r.json())
-      .then((d: { markdown: string | null }) => {
-        if (!cancelled) setMarkdown(d.markdown);
+      .then((d: { markdown: string | null; preparing?: boolean }) => {
+        if (cancelled) return;
+        setMarkdown(d.markdown);
+        setPreparing(Boolean(d.preparing));
       })
       .catch(() => setError("Impossible de charger la leçon."))
       .finally(() => {
@@ -122,8 +125,14 @@ export function LessonView({
           <p className="mt-2 max-w-md text-sm text-muted">
             L&apos;IA la rédige à partir des objectifs du module, puis elle est enregistrée sur ton poste : tu ne la paies qu&apos;une seule fois.
           </p>
+          {preparing && (
+            <p className="mt-3 border-l-2 border-accent pl-3 text-sm">
+              Cette leçon est en préparation à moitié prix (lot lancé depuis ton plan). Reviens dans quelques minutes, ou génère-la tout de suite au
+              tarif normal.
+            </p>
+          )}
           {error && <p className="mt-4 text-sm text-danger">{error}</p>}
-          <button onClick={generate} className={`${btn.primary} mt-5`}>
+          <button onClick={generate} className={`${preparing ? btn.secondary : btn.primary} mt-5`}>
             Rédiger la leçon
             <span className="text-xs opacity-70">{costHint(settings?.provider, settings?.preset, "lesson", variant === "essentiel" ? "lessonShort" : undefined)}</span>
           </button>

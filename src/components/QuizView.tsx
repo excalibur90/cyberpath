@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useProgress } from "@/components/ProgressProvider";
 import { ConceptChip, btn } from "@/components/ui";
 import type { useBank } from "@/components/useBank";
@@ -30,7 +30,7 @@ export function QuizView({
   onAskTutor: (text: string) => void;
 }) {
   const { progress, settings, update, award } = useProgress();
-  const { bank, loading, generating, error: bankError, generate } = bankState;
+  const { bank, loading, generating, error: bankError, generate, preparing } = bankState;
   const [phase, setPhase] = useState<Phase>("intro");
   const [questions, setQuestions] = useState<BankQuestion[]>([]);
   const [index, setIndex] = useState(0);
@@ -43,6 +43,27 @@ export function QuizView({
   const [result, setResult] = useState<{ total: number; passed: boolean; perConcept: Record<string, { ok: number; total: number }> } | null>(null);
 
   const express = mode === "express";
+  const mcqRef = useRef<HTMLDivElement>(null);
+
+  // Clavier : 1 à 4 (ou A à D) pour répondre, Entrée pour passer à la suite.
+  useEffect(() => {
+    if (phase !== "mcq") return;
+    function onKey(e: KeyboardEvent) {
+      if (e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return;
+      if (!mcqRef.current?.offsetParent) return; // étape masquée : on ne capte rien
+      const k = e.key.toLowerCase();
+      const n = ["1", "2", "3", "4"].indexOf(k) >= 0 ? Number(k) - 1 : ["a", "b", "c", "d"].indexOf(k);
+      if (n >= 0 && answers[index] === undefined) {
+        e.preventDefault();
+        answer(n);
+      } else if (e.key === "Enter" && answers[index] !== undefined) {
+        e.preventDefault();
+        nextQuestion();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
   const hint = (task: "bank" | "grade") => costHint(settings?.provider, settings?.preset, task);
 
   function start() {
@@ -143,7 +164,6 @@ export function QuizView({
         ...p,
         concepts,
         cards,
-        counters: { ...p.counters, expressPassed: p.counters.expressPassed + (express && passed ? 1 : 0) },
         modules: {
           ...p.modules,
           [module.id]: {
@@ -184,8 +204,14 @@ export function QuizView({
               La banque de questions de ce module n&apos;existe pas encore. Elle est générée une seule fois (12 questions, 3 questions ouvertes, 10
               cartes de révision), puis chaque quiz est gratuit.
             </p>
+            {preparing && (
+              <p className="mt-3 border-l-2 border-accent pl-3 text-sm">
+                Cette banque est en préparation à moitié prix (lot lancé depuis ton plan). Reviens dans quelques minutes, ou génère-la tout de suite au
+                tarif normal.
+              </p>
+            )}
             {bankError && <p className="mt-3 text-sm text-danger">{bankError}</p>}
-            <button onClick={() => generate()} disabled={generating} className={`${btn.primary} mt-5`}>
+            <button onClick={() => generate()} disabled={generating} className={`${preparing ? btn.secondary : btn.primary} mt-5`}>
               {generating ? "Préparation de la banque…" : "Préparer la banque de questions"}
               {!generating && <span className="text-xs opacity-70">{hint("bank")}</span>}
             </button>
@@ -204,7 +230,7 @@ export function QuizView({
     const chosen = answers[index];
     const revealed = !express && chosen !== undefined;
     return (
-      <div>
+      <div ref={mcqRef}>
         <div className="mb-4 flex items-center justify-between gap-3 text-sm text-muted">
           <span>
             Question {index + 1}/{questions.length}
@@ -255,8 +281,9 @@ export function QuizView({
               )}
             </div>
           )}
+          {chosen === undefined && <p className="mt-6 text-xs text-muted">Raccourcis : 1 à 4 pour répondre, Entrée pour continuer.</p>}
           {chosen !== undefined && (
-            <button onClick={nextQuestion} className={`${btn.primary} mt-8`} autoFocus>
+            <button onClick={nextQuestion} className={`${btn.primary} mt-8`}>
               {index + 1 < questions.length ? "Question suivante →" : open ? "Question ouverte →" : "Voir mon résultat"}
             </button>
           )}

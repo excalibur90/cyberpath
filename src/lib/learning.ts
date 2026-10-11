@@ -53,29 +53,6 @@ export const XP = {
 
 export const DAILY_GOAL = 60;
 
-export const RANKS = [
-  { min: 0, label: "Recrue" },
-  { min: 150, label: "Stagiaire" },
-  { min: 500, label: "Analyste junior" },
-  { min: 1200, label: "Analyste" },
-  { min: 2500, label: "Analyste senior" },
-  { min: 4500, label: "Expert cyber" },
-  { min: 8000, label: "Référent cyber" },
-];
-
-export function rankFor(xp: number) {
-  let i = 0;
-  while (i + 1 < RANKS.length && xp >= RANKS[i + 1].min) i++;
-  const next = RANKS[i + 1];
-  return {
-    label: RANKS[i].label,
-    index: i,
-    next: next?.label,
-    progress: next ? (xp - RANKS[i].min) / (next.min - RANKS[i].min) : 1,
-    toNext: next ? next.min - xp : 0,
-  };
-}
-
 export function addXp(p: Progress, amount: number, now: number): Progress {
   const k = dayKey(now);
   return { ...p, xp: p.xp + amount, activity: { ...p.activity, [k]: (p.activity[k] ?? 0) + amount } };

@@ -2,9 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useProgress } from "@/components/ProgressProvider";
 import { Kbd } from "@/components/ui";
 import { certifications } from "@/data/certifications";
 import { allModules } from "@/data/tracks";
+import { dueCardIds } from "@/lib/learning";
 
 interface Entry {
   label: string;
@@ -14,13 +16,13 @@ interface Entry {
 }
 
 const PAGES: Entry[] = [
-  ["Tableau de bord", "/"],
+  ["Aujourd'hui", "/"],
   ["Mon plan d'étude", "/plan"],
-  ["Révision du jour", "/revision"],
-  ["Veille sécurité", "/veille"],
-  ["Test de positionnement", "/diagnostic"],
   ["Parcours", "/parcours"],
+  ["Révision", "/revision"],
+  ["Veille", "/veille"],
   ["Certifications", "/certifications"],
+  ["Test de positionnement", "/diagnostic"],
   ["Paramètres et dépenses IA", "/parametres"],
 ].map(([label, href]) => ({ label, hint: "Page", href, haystack: label.toLowerCase() }));
 
@@ -33,9 +35,26 @@ export function CommandPalette() {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
+  const { progress, loaded, loadedAt } = useProgress();
+
+  // Actions directes, proposées en premier : reprendre le module en cours, réviser.
+  const actions = useMemo<Entry[]>(() => {
+    if (!loaded) return [];
+    const list: Entry[] = [];
+    const current = allModules
+      .filter(({ module }) => progress.modules[module.id]?.status === "en_cours" && progress.modules[module.id]?.lastVisited)
+      .sort((a, b) => (progress.modules[b.module.id].lastVisited ?? "").localeCompare(progress.modules[a.module.id].lastVisited ?? ""))[0];
+    if (current) {
+      list.push({ label: `Continuer : ${current.module.title}`, hint: "Action", href: `/parcours/${current.track.id}/${current.module.id}`, haystack: "continuer reprendre" });
+    }
+    const due = dueCardIds(progress, loadedAt).length;
+    if (due) list.push({ label: `Réviser ${due} carte(s)`, hint: "Action", href: "/revision", haystack: "reviser revision cartes" });
+    return list;
+  }, [progress, loaded, loadedAt]);
 
   const entries = useMemo<Entry[]>(
     () => [
+      ...actions,
       ...PAGES,
       ...allModules.map(({ track, module }) => ({
         label: module.title,
@@ -50,7 +69,7 @@ export function CommandPalette() {
         haystack: norm(`${c.name} ${c.vendor}`),
       })),
     ],
-    [],
+    [actions],
   );
 
   const results = useMemo(() => {
