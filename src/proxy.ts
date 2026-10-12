@@ -9,11 +9,15 @@ export function proxy(req: NextRequest) {
   if (validSession(req.cookies.get(AUTH_COOKIE)?.value)) return NextResponse.next();
 
   if (pathname.startsWith("/api/")) return Response.json({ error: "Connexion requise" }, { status: 401 });
-  // Redirection relative : elle reste correcte derrière un proxy (Tailscale) qui réécrit l'hôte.
-  return new Response(null, { status: 307, headers: { Location: `/connexion?suite=${encodeURIComponent(pathname + search)}` } });
+  // L'adresse est reconstruite à partir de l'hôte réellement visité : derrière Tailscale Serve,
+  // le serveur ne voit que 127.0.0.1, mais le navigateur doit revenir sur l'adresse en .ts.net.
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? req.nextUrl.host;
+  const proto = req.headers.get("x-forwarded-proto") ?? req.nextUrl.protocol.replace(":", "");
+  const target = new URL(`/connexion?suite=${encodeURIComponent(pathname + search)}`, `${proto}://${host}`);
+  return NextResponse.redirect(target, 307);
 }
 
 export const config = {
-  // Les fichiers statiques et les icônes restent accessibles (écran de connexion, icône de l'écran d'accueil).
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|manifest.webmanifest).*)"],
+  // Les fichiers internes de Next.js et les icônes restent accessibles (écran de connexion, icône de l'écran d'accueil).
+  matcher: ["/((?!_next/|favicon.ico|icon|apple-icon|manifest.webmanifest).*)"],
 };
