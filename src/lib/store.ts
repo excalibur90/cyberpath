@@ -24,6 +24,8 @@ export const EMPTY_PROGRESS: Progress = {
   activity: {},
   notes: {},
   veille: { read: [], saved: [] },
+  exams: {},
+  labs: {},
 };
 
 // Les écritures sont sérialisées : deux requêtes simultanées ne peuvent pas s'écraser.

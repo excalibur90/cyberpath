@@ -10,7 +10,7 @@ import { dueCardIds } from "@/lib/learning";
 /** Cinq entrées seulement : ce qu'on fait au quotidien. Le reste est accessible depuis ces pages ou par Ctrl+K. */
 const LINKS = [
   { href: "/", label: "Aujourd'hui", match: ["/", "/bienvenue"] },
-  { href: "/parcours", label: "Parcours", match: ["/parcours", "/plan", "/diagnostic"] },
+  { href: "/parcours", label: "Parcours", match: ["/parcours", "/plan", "/labs", "/diagnostic"] },
   { href: "/revision", label: "Révision", match: ["/revision"] },
   { href: "/veille", label: "Veille", match: ["/veille"] },
   { href: "/certifications", label: "Certifications", match: ["/certifications"] },

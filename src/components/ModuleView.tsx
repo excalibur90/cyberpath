@@ -10,6 +10,7 @@ import { QuizView } from "@/components/QuizView";
 import { useBank } from "@/components/useBank";
 import { ConceptChip, LevelBadge, ProgressBar, StatusBadge, btn } from "@/components/ui";
 import { findModule } from "@/data/tracks";
+import { labsForModule } from "@/data/labs";
 import { CATEGORY_LABEL } from "@/data/veille";
 import { XP, conceptKey, moduleMastery, newCardState, recommendFor, suggestedLessonVariant } from "@/lib/learning";
 import type { VeilleFeed, VeilleItem } from "@/lib/types";
@@ -50,6 +51,7 @@ export function ModuleView({
   const mastery = moduleMastery(progress, module);
   const rec = recommendFor(progress, track, module);
   const moduleCards = bankState.bank?.cards ?? [];
+  const moduleLabs = labsForModule(moduleId);
   const cardsInDeck = moduleCards.filter((c) => progress.cards[c.id]);
 
   const done = [
@@ -225,6 +227,27 @@ export function ModuleView({
               Faire corriger mon travail par le tuteur
             </button>
           </div>
+
+          {moduleLabs.length > 0 && (
+            <>
+              <h2 className="mt-10 text-sm font-medium">Lab interactif</h2>
+              <ul className="mt-3 divide-y divide-border border-y border-border">
+                {moduleLabs.map((l) => (
+                  <li key={l.id}>
+                    <Link href={`/labs/${l.id}`} className="flex items-center justify-between gap-3 py-2.5 text-sm hover:text-accent">
+                      <span>
+                        {l.title}
+                        <span className="ml-2 text-xs text-muted">≈ {l.minutes} min · correction automatique</span>
+                      </span>
+                      <span className={`shrink-0 text-xs tabular-nums ${progress.labs[l.id] ? "text-success" : "text-muted"}`}>
+                        {progress.labs[l.id] ? `${progress.labs[l.id].best} %` : "à faire"}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
 
           <h2 className="mt-10 text-sm font-medium">Ressources</h2>
           <ul className="mt-3 divide-y divide-border border-y border-border">

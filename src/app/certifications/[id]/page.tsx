@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ExamLink } from "@/components/ExamLink";
 import { GoalButton } from "@/components/GoalButton";
 import { Rating, SectionTitle, btn } from "@/components/ui";
 import { PRICES_CHECKED_ON, certifications, comparisons } from "@/data/certifications";
@@ -51,6 +52,7 @@ async function Content({ params }: Pick<Props, "params">) {
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">{c.why}</p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <GoalButton certId={c.id} />
+          <ExamLink certId={c.id} />
           <a href={c.url} target="_blank" rel="noopener noreferrer" className={btn.secondary}>
             Site officiel ↗
           </a>

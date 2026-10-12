@@ -7,6 +7,7 @@ import { GoalButton } from "@/components/GoalButton";
 import { useProgress } from "@/components/ProgressProvider";
 import { ProgressBar, SectionTitle, btn } from "@/components/ui";
 import { PRICES_CHECKED_ON, budgetTips, certifications, comparisons } from "@/data/certifications";
+import { getExam } from "@/data/exams";
 import { tracks } from "@/data/tracks";
 import { CERT_LEVEL_LABEL, EXAM_FORMAT_LABEL, type CertLevel, type Certification } from "@/lib/types";
 
@@ -141,6 +142,11 @@ export function CertCatalog() {
                   <span>International {c.recognitionIntl}/5</span>
                   <span>Pratique {c.handsOn}/5</span>
                   <Link href={`/certifications/${c.id}`} className="hover:text-text">Détails →</Link>
+                  {getExam(c.id) && (
+                    <Link href={`/certifications/${c.id}/examen`} className="hover:text-text">
+                      Examen blanc{progress.exams[c.id]?.length ? ` · ${Math.max(...progress.exams[c.id].map((a) => a.score))} %` : ""}
+                    </Link>
+                  )}
                   <GoalButton certId={c.id} compact />
                 </div>
               </div>

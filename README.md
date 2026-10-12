@@ -32,6 +32,11 @@ Découvrir (leçon), Comprendre (tuteur), Pratiquer (exercice et ressources), Va
 - **Ctrl+K** : continuer le module en cours, réviser, ouvrir n'importe quel module, notion ou certification.
 - **Veille** : compteur d'articles non lus et « Tout marquer comme lu ».
 
+### Examens blancs et labs (sans IA, gratuits)
+- **Examens blancs** pour 10 certifications (Security+, ISC2 CC, CySA+, SC-200, ISO 27001 LI, EBIOS RM, CISSP, SC-900, AWS Security, CCSK) : chronomètre, domaines pondérés comme l'examen officiel (répartition indicative), questions marquées pour revoir, raccourcis clavier, score par domaine et modules à revoir. Questions tirées d'une banque fixe de 98 questions rédigées à la main et des banques générées.
+- **10 labs interactifs** : force brute SSH dans auth.log, événements Windows, en-têtes de phishing, beaconing dans des logs proxy, politique IAM AWS, pod Kubernetes dangereux, analyse de risque EBIOS, en-têtes HTTP, priorisation CVSS/EPSS/KEV, et un générateur infini d'exercices de sous-réseaux. Correction automatique, indices progressifs, score.
+- La banque fixe enrichit aussi les quiz de module, et permet un **entraînement gratuit** même avant de générer la banque d'un module.
+
 ### Veille sécurité intégrée
 12 flux gratuits (CERT-FR, CNIL, ZATAZ, Le Monde Informatique, WeLiveSecurity, The Hacker News, BleepingComputer, SANS ISC, Krebs, Google Project Zero) et le catalogue **CISA KEV**. Chaque article est relié aux modules concernés. L'IA peut expliquer un article à la demande, et un brief hebdomadaire est disponible (tous deux mis en cache).
 
@@ -53,7 +58,7 @@ Découvrir (leçon), Comprendre (tuteur), Pratiquer (exercice et ressources), Va
 - Un **budget mensuel** (10 $ par défaut) bloque les appels au-delà. Les dépenses sont suivies par tâche dans Paramètres.
 - Chaque bouton qui déclenche un appel payant affiche son coût estimé.
 
-Ordre de grandeur en mode Équilibré : environ 5 $ pour générer les leçons essentielles et les quiz des 32 modules, puis quelques centimes par session de tuteur.
+Ordre de grandeur pour les 32 modules en mode Équilibré : environ 7,70 $ pour les leçons complètes et les quiz, ou **3,90 $ préparés en lot**. Ensuite, environ 0,02 $ par message au tuteur.
 
 ## Installation
 
@@ -117,6 +122,9 @@ Pense à exporter ta progression depuis **Paramètres** de temps en temps.
 | Parcours et modules | `src/data/tracks.ts` |
 | Certifications, prix, analyses comparatives | `src/data/certifications.ts` |
 | Test de positionnement | `src/data/diagnostic.ts` |
+| Banque fixe de questions | `src/data/questions.ts` |
+| Examens blancs | `src/data/exams.ts` |
+| Labs interactifs | `src/data/labs.ts` |
 | Sources de veille et liens actualité → modules | `src/data/veille.ts` |
 | Moteur pédagogique (maîtrise, révision espacée, plan, adaptation) | `src/lib/learning.ts` |
 | Modèles et coûts par tâche | `src/lib/pricing.ts` |

@@ -45,6 +45,24 @@ const progressSchema = z.object({
   activity: z.record(z.string().max(10), z.number().min(0)),
   notes: z.record(id, z.string().max(20_000)),
   veille: z.object({ read: z.array(id).max(2000), saved: z.array(id).max(500) }),
+  exams: z.record(
+    id,
+    z
+      .array(
+        z.object({
+          date: z.string().max(40),
+          format: z.enum(["court", "complet"]),
+          correct: z.number().int().min(0),
+          total: z.number().int().min(0),
+          score: pct,
+          passed: z.boolean(),
+          durationSec: z.number().min(0),
+          perDomain: z.array(z.object({ name: z.string().max(200), correct: z.number().int().min(0), total: z.number().int().min(0) })).max(20),
+        }),
+      )
+      .max(30),
+  ),
+  labs: z.record(id, z.object({ attempts: z.number().int().min(0), best: pct, completedAt: z.string().max(40).optional() })),
 });
 
 export async function GET() {

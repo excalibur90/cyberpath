@@ -34,6 +34,8 @@ const EMPTY: Progress = {
   activity: {},
   notes: {},
   veille: { read: [], saved: [] },
+  exams: {},
+  labs: {},
 };
 
 const ProgressContext = createContext<Ctx | null>(null);

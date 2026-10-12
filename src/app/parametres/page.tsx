@@ -286,6 +286,8 @@ export default function SettingsPage() {
                 activity: {},
                 notes: {},
                 veille: { read: [], saved: [] },
+                exams: {},
+                labs: {},
               }));
               notify("Progression réinitialisée", "info");
             }}

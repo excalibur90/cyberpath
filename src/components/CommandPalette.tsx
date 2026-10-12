@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useProgress } from "@/components/ProgressProvider";
 import { Kbd } from "@/components/ui";
 import { certifications } from "@/data/certifications";
+import { exams } from "@/data/exams";
+import { labs } from "@/data/labs";
 import { allModules } from "@/data/tracks";
 import { dueCardIds } from "@/lib/learning";
 
@@ -22,6 +24,7 @@ const PAGES: Entry[] = [
   ["Révision", "/revision"],
   ["Veille", "/veille"],
   ["Certifications", "/certifications"],
+  ["Labs interactifs", "/labs"],
   ["Test de positionnement", "/diagnostic"],
   ["Paramètres et dépenses IA", "/parametres"],
 ].map(([label, href]) => ({ label, hint: "Page", href, haystack: label.toLowerCase() }));
@@ -62,6 +65,11 @@ export function CommandPalette() {
         href: `/parcours/${track.id}/${module.id}`,
         haystack: norm(`${module.title} ${module.concepts.join(" ")} ${module.summary}`),
       })),
+      ...labs.map((l) => ({ label: l.title, hint: "Lab", href: `/labs/${l.id}`, haystack: norm(`lab ${l.title} ${l.summary}`) })),
+      ...exams.map((e) => {
+        const c = certifications.find((x) => x.id === e.certId)!;
+        return { label: `Examen blanc · ${c.name}`, hint: "Examen", href: `/certifications/${e.certId}/examen`, haystack: norm(`examen blanc ${c.name}`) };
+      }),
       ...certifications.map((c) => ({
         label: c.name,
         hint: `Certification · ${c.priceDisplay}`,

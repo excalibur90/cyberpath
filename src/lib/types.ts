@@ -158,6 +158,97 @@ export interface Progress {
   activity: Record<string, number>;
   notes: Record<string, string>;
   veille: { read: string[]; saved: string[] };
+  /** Historique des examens blancs, par certification. */
+  exams: Record<string, ExamAttempt[]>;
+  /** Labs interactifs, par identifiant. */
+  labs: Record<string, LabProgress>;
+}
+
+// ───────────── Examens blancs ─────────────
+
+/** Question fixe (rédigée à la main) : sert aux examens blancs et enrichit les quiz de module. */
+export interface StaticQuestion {
+  id: string;
+  moduleId: string;
+  concept: string;
+  /** 1 = bases, 2 = application, 3 = avancé. */
+  level: number;
+  question: string;
+  options: string[];
+  answer: number;
+  explanation: string;
+}
+
+export interface ExamDomain {
+  name: string;
+  /** Poids indicatif dans l'examen officiel, en %. */
+  weight: number;
+  modules: string[];
+}
+
+export interface ExamDef {
+  certId: string;
+  officialQuestions: number;
+  officialMinutes: number;
+  /** Seuil de réussite indicatif, en %. */
+  passPercent: number;
+  domains: ExamDomain[];
+}
+
+export interface ExamQuestion {
+  id: string;
+  moduleId: string;
+  concept: string;
+  question: string;
+  options: string[];
+  answerIndex: number;
+  explanation: string;
+}
+
+export interface ExamAttempt {
+  date: string;
+  format: "court" | "complet";
+  correct: number;
+  total: number;
+  score: number;
+  passed: boolean;
+  durationSec: number;
+  perDomain: { name: string; correct: number; total: number }[];
+}
+
+// ───────────── Labs interactifs ─────────────
+
+export interface LabTask {
+  id: string;
+  prompt: string;
+  type: "text" | "number" | "choice" | "multi";
+  options?: string[];
+  /** Texte : réponses acceptées. Nombre : [valeur]. Choix : [index]. Multiple : index attendus. */
+  answers: (string | number)[];
+  tolerance?: number;
+  placeholder?: string;
+  hints: string[];
+  explanation: string;
+}
+
+export interface Lab {
+  id: string;
+  title: string;
+  moduleId: string;
+  level: Level;
+  minutes: number;
+  summary: string;
+  context: string;
+  artifact: { title: string; content: string };
+  tasks: LabTask[];
+  /** Exercice régénérable à l'infini (nouvelles valeurs à chaque série). */
+  generated?: boolean;
+}
+
+export interface LabProgress {
+  attempts: number;
+  best: number;
+  completedAt?: string;
 }
 
 // ───────────── IA ─────────────

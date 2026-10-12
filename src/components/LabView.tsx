@@ -1,0 +1,256 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useProgress } from "@/components/ProgressProvider";
+import { LevelBadge, btn } from "@/components/ui";
+import { getLab } from "@/data/labs";
+import { findModule } from "@/data/tracks";
+import { checkAnswer, generateSubnetLab, type LabAnswer } from "@/lib/labs";
+import type { Lab, LabTask } from "@/lib/types";
+
+interface TaskState {
+  value: LabAnswer;
+  status: "idle" | "wrong" | "right" | "revealed";
+  errors: number;
+  hints: number;
+}
+
+const blank = (t: LabTask): TaskState => ({ value: t.type === "multi" ? [] : t.type === "choice" ? -1 : "", status: "idle", errors: 0, hints: 0 });
+
+/** Points d'une tâche : 1 du premier coup sans indice, 0,5 après erreurs ou indices, 0 si la solution a été affichée. */
+const points = (s: TaskState) => (s.status === "right" ? (s.errors === 0 && s.hints === 0 ? 1 : 0.5) : 0);
+
+export function LabView({ labId }: { labId: string }) {
+  const base = getLab(labId)!;
+  const found = findModule(base.moduleId)!;
+  const { progress, award } = useProgress();
+  const [lab, setLab] = useState<Lab | null>(base.generated ? null : base);
+  const [states, setStates] = useState<TaskState[]>(base.tasks.map(blank));
+  const [saved, setSaved] = useState(false);
+
+  function newSeries() {
+    const g = generateSubnetLab(base, Math.random);
+    setLab(g);
+    setStates(g.tasks.map(blank));
+    setSaved(false);
+  }
+
+  useEffect(() => {
+    // Exercice généré : première série tirée au montage (tirage aléatoire hors rendu).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (base.generated) newSeries();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!lab) return <p className="text-sm text-muted">Préparation de l&apos;exercice…</p>;
+
+  const done = states.every((s) => s.status === "right" || s.status === "revealed");
+  const score = Math.round((states.reduce((sum, s) => sum + points(s), 0) / lab.tasks.length) * 100);
+  const best = progress.labs[lab.id]?.best;
+
+  function patch(i: number, p: Partial<TaskState>) {
+    setStates((all) => all.map((s, j) => (j === i ? { ...s, ...p } : s)));
+  }
+
+  function check(i: number) {
+    const ok = checkAnswer(lab!.tasks[i], states[i].value);
+    const next = states.map((s, j) => (j === i ? { ...s, status: ok ? ("right" as const) : ("wrong" as const), errors: s.errors + (ok ? 0 : 1) } : s));
+    setStates(next);
+    if (next.every((s) => s.status === "right" || s.status === "revealed") && !saved) finish(next);
+  }
+
+  function reveal(i: number) {
+    const next = states.map((s, j) => (j === i ? { ...s, status: "revealed" as const } : s));
+    setStates(next);
+    if (next.every((s) => s.status === "right" || s.status === "revealed") && !saved) finish(next);
+  }
+
+  function finish(final: TaskState[]) {
+    setSaved(true);
+    const s = Math.round((final.reduce((sum, t) => sum + points(t), 0) / lab!.tasks.length) * 100);
+    const now = new Date().toISOString();
+    award(Math.round(s / 2), "lab terminé", (p) => {
+      const prev = p.labs[lab!.id];
+      return {
+        ...p,
+        labs: { ...p.labs, [lab!.id]: { attempts: (prev?.attempts ?? 0) + 1, best: Math.max(prev?.best ?? 0, s), completedAt: prev?.completedAt ?? now } },
+      };
+    });
+  }
+
+  return (
+    <div className="animate-fade">
+      <nav className="mb-6 text-xs text-muted">
+        <Link href="/labs" className="hover:text-text">Labs</Link>
+        <span className="mx-2">/</span>
+        <Link href={`/parcours/${found.track.id}/${found.module.id}`} className="hover:text-text">{found.module.title}</Link>
+      </nav>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <LevelBadge level={lab.level} />
+        <span className="text-xs text-muted">≈ {lab.minutes} min</span>
+        {best !== undefined && <span className="text-xs text-success">Meilleur score : {best} %</span>}
+      </div>
+      <h1 className="mt-3 text-2xl font-semibold tracking-tight">{lab.title}</h1>
+      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{lab.context}</p>
+
+      {lab.artifact.content && (
+        <section className="mt-8">
+          {lab.artifact.title && <p className="mb-2 text-xs text-muted">{lab.artifact.title}</p>}
+          <pre className="max-h-[28rem] overflow-auto rounded-lg bg-surface-2 p-4 font-mono text-xs leading-relaxed">{lab.artifact.content}</pre>
+        </section>
+      )}
+
+      <ol className="mt-10 flex flex-col divide-y divide-border border-y border-border">
+        {lab.tasks.map((t, i) => (
+          <TaskItem
+            key={`${lab.artifact.content}-${t.id}`}
+            n={i + 1}
+            task={t}
+            state={states[i]}
+            onChange={(value) => patch(i, { value, status: states[i].status === "wrong" ? "idle" : states[i].status })}
+            onCheck={() => check(i)}
+            onHint={() => patch(i, { hints: Math.min(states[i].hints + 1, t.hints.length) })}
+            onReveal={() => reveal(i)}
+          />
+        ))}
+      </ol>
+
+      {done && (
+        <section className="animate-fade mt-10">
+          <p className={`text-4xl font-semibold tabular-nums tracking-tight ${score >= 80 ? "text-success" : ""}`}>{score} %</p>
+          <p className="mt-1 text-sm text-muted">
+            1 point par tâche réussie du premier coup, ½ point après une erreur ou un indice, 0 si la solution a été affichée.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            {lab.generated ? (
+              <button onClick={newSeries} className={btn.primary}>Nouvelle série</button>
+            ) : (
+              <button
+                onClick={() => {
+                  setStates(lab.tasks.map(blank));
+                  setSaved(false);
+                }}
+                className={btn.primary}
+              >
+                Recommencer
+              </button>
+            )}
+            <Link href={`/parcours/${found.track.id}/${found.module.id}?etape=2`} className={btn.secondary}>
+              En parler avec le tuteur
+            </Link>
+            <Link href="/labs" className={btn.ghost}>Tous les labs</Link>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function TaskItem({
+  n,
+  task,
+  state,
+  onChange,
+  onCheck,
+  onHint,
+  onReveal,
+}: {
+  n: number;
+  task: LabTask;
+  state: TaskState;
+  onChange: (v: LabAnswer) => void;
+  onCheck: () => void;
+  onHint: () => void;
+  onReveal: () => void;
+}) {
+  const locked = state.status === "right" || state.status === "revealed";
+  const empty =
+    task.type === "multi" ? (state.value as number[]).length === 0 : task.type === "choice" ? state.value === -1 : String(state.value).trim() === "";
+
+  return (
+    <li className="py-6">
+      <p className="text-sm">
+        <span className="mr-2 tabular-nums text-muted">{n}.</span>
+        {task.prompt}
+      </p>
+
+      <div className="mt-3">
+        {task.type === "text" || task.type === "number" ? (
+          <input
+            value={String(state.value)}
+            disabled={locked}
+            inputMode={task.type === "number" ? "decimal" : "text"}
+            placeholder={task.placeholder ?? (task.type === "number" ? "nombre" : "ta réponse")}
+            onChange={(e) => onChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !empty && !locked) onCheck();
+            }}
+            className="w-full max-w-sm rounded-md border border-border bg-bg px-3 py-2 font-mono text-sm outline-none focus:border-text disabled:opacity-70"
+          />
+        ) : (
+          <div className="flex flex-col gap-2">
+            {task.options!.map((opt, j) => {
+              const selected = task.type === "multi" ? (state.value as number[]).includes(j) : state.value === j;
+              const correct = state.status === "revealed" && task.answers.map(Number).includes(j);
+              return (
+                <button
+                  key={j}
+                  disabled={locked}
+                  onClick={() => {
+                    if (task.type === "multi") {
+                      const v = state.value as number[];
+                      onChange(v.includes(j) ? v.filter((x) => x !== j) : [...v, j]);
+                    } else onChange(j);
+                  }}
+                  className={`flex gap-3 rounded-md border px-3 py-2 text-left text-sm transition-colors disabled:cursor-default ${
+                    correct ? "border-success text-success" : selected ? "border-text" : "border-border hover:border-muted"
+                  }`}
+                >
+                  <span className="text-muted">{task.type === "multi" ? (selected ? "☑" : "☐") : selected ? "●" : "○"}</span>
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {!locked && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          <button onClick={onCheck} disabled={empty} className={btn.secondary}>
+            Vérifier
+          </button>
+          {state.hints < task.hints.length && (
+            <button onClick={onHint} className="text-muted hover:text-text">
+              Indice
+            </button>
+          )}
+          {state.errors > 0 && (
+            <button onClick={onReveal} className="text-muted hover:text-text">
+              Voir la solution
+            </button>
+          )}
+          {state.status === "wrong" && <span className="text-danger">Pas tout à fait, réessaie.</span>}
+        </div>
+      )}
+
+      {state.hints > 0 && !locked && (
+        <ul className="mt-3 flex flex-col gap-1 border-l-2 border-border pl-3 text-sm text-muted">
+          {task.hints.slice(0, state.hints).map((h) => (
+            <li key={h}>{h}</li>
+          ))}
+        </ul>
+      )}
+
+      {locked && (
+        <div className="mt-3 border-l-2 border-border pl-3 text-sm">
+          <p className={state.status === "right" ? "text-success" : "text-muted"}>
+            {state.status === "right" ? "Exact." : `Réponse : ${task.type === "text" || task.type === "number" ? task.answers[0] : task.answers.map((a) => task.options![Number(a)]).join(" · ")}`}
+          </p>
+          <p className="mt-1 leading-relaxed text-muted">{task.explanation}</p>
+        </div>
+      )}
+    </li>
+  );
+}
