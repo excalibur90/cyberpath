@@ -40,6 +40,8 @@ export function QuizView({
   const [openAnswer, setOpenAnswer] = useState("");
   const [grade, setGrade] = useState<Grade | null>(null);
   const [grading, setGrading] = useState(false);
+  // Auto-évaluation : l'apprenant coche les points du corrigé qu'il a couverts (gratuit, sans IA).
+  const [selfCheck, setSelfCheck] = useState<boolean[] | null>(null);
   const [error, setError] = useState("");
   const [result, setResult] = useState<{ total: number; passed: boolean; perConcept: Record<string, { ok: number; total: number }> } | null>(null);
 
@@ -78,6 +80,7 @@ export function QuizView({
     setAnswers([]);
     setIndex(0);
     setGrade(null);
+    setSelfCheck(null);
     setOpenAnswer("");
     setResult(null);
     setError("");
@@ -128,6 +131,18 @@ export function QuizView({
     } finally {
       setGrading(false);
     }
+  }
+
+  function submitSelfCheck() {
+    if (!open || !selfCheck) return;
+    const covered = selfCheck.filter(Boolean).length;
+    const g: Grade = {
+      score: Math.round((covered / open.expectedPoints.length) * 100),
+      feedback: `Auto-évaluation : ${covered} point(s) couvert(s) sur ${open.expectedPoints.length}.`,
+      missing: open.expectedPoints.filter((_, i) => !selfCheck[i]),
+    };
+    setGrade(g);
+    finish(g);
   }
 
   function finish(g: Grade | null) {
@@ -203,7 +218,7 @@ export function QuizView({
         <p className="mt-2 max-w-lg text-sm text-muted">
           {express
             ? "8 questions difficiles, sans correction pendant le test. Si tu obtiens 80 %, le module est validé directement : pas besoin de refaire ce que tu sais déjà."
-            : "6 questions choisies selon tes points faibles, corrigées immédiatement, puis 1 question ouverte corrigée par l'IA. Le module est validé à 80 %."}
+            : "6 questions choisies selon tes points faibles, corrigées immédiatement, puis 1 question ouverte à comparer au corrigé. Le module est validé à 80 %."}
         </p>
         {!bank?.questions.length ? (
           <p className="mt-4 text-sm text-muted">Les questions de ce module arrivent avec sa leçon.</p>
@@ -298,19 +313,53 @@ export function QuizView({
         <textarea
           value={openAnswer}
           onChange={(e) => setOpenAnswer(e.target.value)}
+          readOnly={selfCheck !== null}
           rows={7}
           autoFocus
-          className="mt-6 w-full resize-y rounded-md border border-border bg-bg px-3 py-2 text-sm outline-none focus:border-text"
+          className="mt-6 w-full resize-y rounded-md border border-border bg-bg px-3 py-2 text-sm outline-none focus:border-text read-only:text-muted"
         />
         {error && <p className="mt-2 text-sm text-danger">{error}</p>}
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button onClick={submitOpen} disabled={grading || openAnswer.trim().length < 10} className={btn.primary}>
-            {grading ? "Correction…" : "Faire corriger"} {!grading && <span className="text-xs opacity-70">{hint("grade")}</span>}
-          </button>
-          <button onClick={() => finish(null)} disabled={grading} className={btn.ghost}>
-            Passer (note sur le QCM seul)
-          </button>
-        </div>
+
+        {selfCheck ? (
+          <div className="animate-fade mt-6">
+            <p className="text-sm font-medium">Corrigé : coche les points que ta réponse couvre vraiment</p>
+            <ul className="mt-3 flex flex-col gap-2">
+              {open.expectedPoints.map((pt, i) => (
+                <li key={pt}>
+                  <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border px-3 py-2.5 text-sm hover:border-muted">
+                    <input
+                      type="checkbox"
+                      checked={selfCheck[i]}
+                      onChange={(e) => setSelfCheck(selfCheck.map((v, j) => (j === i ? e.target.checked : v)))}
+                      className="mt-0.5 accent-[var(--text)]"
+                    />
+                    <span>{pt}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <button onClick={submitSelfCheck} className={btn.primary}>
+                Valider mon auto-évaluation
+              </button>
+              <button onClick={submitOpen} disabled={grading} className={btn.ghost}>
+                {grading ? "Correction…" : "Faire plutôt corriger par l'IA"} {!grading && <span className="text-xs opacity-70">{hint("grade")}</span>}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button onClick={() => setSelfCheck(open.expectedPoints.map(() => false))} disabled={openAnswer.trim().length < 10} className={btn.primary}>
+              Comparer au corrigé
+            </button>
+            <button onClick={submitOpen} disabled={grading || openAnswer.trim().length < 10} className={btn.secondary}>
+              {grading ? "Correction…" : "Faire corriger par l'IA"} {!grading && <span className="text-xs opacity-70">{hint("grade")}</span>}
+            </button>
+            <button onClick={() => finish(null)} disabled={grading} className={btn.ghost}>
+              Passer
+            </button>
+          </div>
+        )}
       </div>
     );
   }
