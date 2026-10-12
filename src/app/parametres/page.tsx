@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useProgress } from "@/components/ProgressProvider";
 import { PageHeader, btn } from "@/components/ui";
-import { MODEL_LABEL, PRESETS, TASK_LABEL, estimateCost, formatUsd } from "@/lib/pricing";
+import { MODEL_LABEL, PRESETS, TASK_FREQUENCY, TASK_LABEL, estimateCost, formatUsd } from "@/lib/pricing";
 import type { AITask, Preset, Progress, Settings, UsageSummary } from "@/lib/types";
 
 const field = "mt-1.5 w-full rounded-md border border-border bg-bg px-3 py-2 text-sm text-text outline-none focus:border-text";
-const TASKS: AITask[] = ["lesson", "bank", "tutor", "grade", "veille", "digest", "advisor"];
+const TASKS: AITask[] = ["tutor", "grade", "advisor", "bank"];
 
 interface Status {
   ok: boolean;
@@ -112,8 +112,7 @@ export default function SettingsPage() {
           <section className="border-t border-border pt-8">
             <p className="text-sm font-medium">Profil de coût</p>
             <p className="mt-1 text-sm text-muted">
-              Chaque tâche utilise le modèle qui lui suffit. Ce qui est généré une seule fois (leçons, banques de questions) mérite un bon modèle ; ce
-              qui est fréquent et simple passe par Haiku, 40 fois moins cher qu&apos;Opus.
+              Chaque usage de l&apos;IA prend le modèle qui lui suffit : Haiku, 40 fois moins cher qu&apos;Opus, pour les corrections ; Sonnet pour dialoguer.
             </p>
             <div className="mt-4 grid gap-3 md:grid-cols-3">
               {(Object.keys(PRESETS) as Preset[]).map((id) => (
@@ -144,7 +143,7 @@ export default function SettingsPage() {
                       <td className="py-2 pr-3">{MODEL_LABEL[PRESETS[settings.preset].tasks[t].model]}</td>
                       <td className="py-2 pr-3 tabular-nums">{formatUsd(estimateCost(settings.preset, t))}</td>
                       <td className="py-2 text-muted">
-                        {t === "lesson" || t === "bank" ? "une fois par module, puis gratuit" : t === "digest" ? "une fois par semaine" : t === "veille" ? "par article expliqué (mis en cache)" : "par message ou correction"}
+                        {TASK_FREQUENCY[t]}
                       </td>
                     </tr>
                   ))}
@@ -152,9 +151,8 @@ export default function SettingsPage() {
               </table>
             </div>
             <p className="mt-3 text-xs text-muted">
-              Ordre de grandeur pour tout CyberPath en mode équilibré : environ{" "}
-              {formatUsd(32 * (estimateCost("equilibre", "lesson", "lessonShort") + estimateCost("equilibre", "bank")))} pour générer une fois les leçons
-              essentielles et les quiz des 32 modules, puis quelques centimes par session de tuteur. Le reste (quiz, révisions, veille, plan) est gratuit.
+              Les cours, quiz, cartes de révision, labs, examens blancs et la veille sont écrits à l&apos;avance ou automatisés : ils ne coûtent rien.
+              L&apos;IA ne sert qu&apos;à ce qui ne peut pas être préparé, et uniquement quand tu le demandes.
             </p>
           </section>
 

@@ -31,6 +31,7 @@ export function stripHtml(html: string) {
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
     .replace(/&([a-z]+);/gi, (m, n) => ENTITIES[n.toLowerCase()] ?? m)
+    .replace(/\*\*|__/g, "")
     .replace(/[ \t]+/g, " ")
     .replace(/\n\s*\n+/g, "\n")
     .trim();
@@ -97,7 +98,8 @@ function decode(buf: ArrayBuffer, contentType: string | null) {
   }
 }
 
-async function fetchKev(): Promise<KevItem[]> {
+/** Catalogue KEV : les 40 ajouts les plus récents, et l'index complet pour croiser avec les articles. */
+async function fetchKev(): Promise<{ recent: KevItem[]; index: Map<string, boolean> }> {
   const data = JSON.parse(await fetchText(KEV_URL, 20_000)) as {
     vulnerabilities: {
       cveID: string;
@@ -110,7 +112,8 @@ async function fetchKev(): Promise<KevItem[]> {
       knownRansomwareCampaignUse: string;
     }[];
   };
-  return [...data.vulnerabilities]
+  const index = new Map(data.vulnerabilities.map((v) => [v.cveID, v.knownRansomwareCampaignUse === "Known"]));
+  const recent = [...data.vulnerabilities]
     .sort((a, b) => b.dateAdded.localeCompare(a.dateAdded))
     .slice(0, 40)
     .map((v) => ({
@@ -123,6 +126,16 @@ async function fetchKev(): Promise<KevItem[]> {
       description: v.shortDescription,
       ransomware: v.knownRansomwareCampaignUse === "Known",
     }));
+  return { recent, index };
+}
+
+const CVE = /CVE-\d{4}-\d{4,7}/gi;
+
+/** Enrichissement automatique : CVE citées et exploitation confirmée (catalogue KEV), sans IA. */
+function enrich(item: VeilleItem, kev: Map<string, boolean>): VeilleItem {
+  const cves = [...new Set(`${item.title} ${item.summary}`.match(CVE)?.map((c) => c.toUpperCase()) ?? [])].slice(0, 6);
+  const exploited = cves.filter((c) => kev.has(c));
+  return { ...item, cves, exploited, ransomware: exploited.some((c) => kev.get(c)) };
 }
 
 let refreshing: Promise<VeilleFeed> | null = null;
@@ -144,8 +157,11 @@ async function refresh(previous: VeilleFeed | null): Promise<VeilleFeed> {
     }),
   );
   let kev = previous?.kev ?? [];
+  let kevIndex = new Map<string, boolean>(kev.map((k) => [k.cve, k.ransomware]));
   try {
-    kev = await fetchKev();
+    const fetched = await fetchKev();
+    kev = fetched.recent;
+    kevIndex = fetched.index;
   } catch (e) {
     errors.push(`CISA KEV : ${(e as Error).message}`);
   }
@@ -153,6 +169,7 @@ async function refresh(previous: VeilleFeed | null): Promise<VeilleFeed> {
   const items = results
     .flat()
     .filter((i) => (seen.has(i.id) ? false : (seen.add(i.id), true)))
+    .map((i) => enrich(i, kevIndex))
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 400);
   const feed: VeilleFeed = { fetchedAt: new Date().toISOString(), items, kev, errors };
@@ -169,42 +186,6 @@ export async function getFeed(opts: { force?: boolean; cachedOnly?: boolean } = 
   if (cached && !stale) return cached;
   refreshing ??= refresh(cached).finally(() => (refreshing = null));
   return refreshing;
-}
-
-/**
- * Télécharge le texte d'un article pour l'explication IA.
- * Seuls les domaines des sources configurées sont autorisés (pas de SSRF vers le réseau local).
- */
-export async function fetchArticleText(item: VeilleItem): Promise<string | null> {
-  const source = VEILLE_SOURCES.find((s) => s.id === item.source);
-  let url: URL;
-  try {
-    url = new URL(item.link);
-  } catch {
-    return null;
-  }
-  if (!source) return null;
-  try {
-    // Les redirections sont suivies à la main pour revérifier le domaine à chaque saut.
-    for (let hop = 0; hop < 4; hop++) {
-      if (url.protocol !== "https:" || !source.hosts.includes(url.hostname)) return null;
-      const res = await fetch(url, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(10_000), redirect: "manual" });
-      if (res.status >= 300 && res.status < 400) {
-        const location = res.headers.get("location");
-        if (!location) return null;
-        url = new URL(location, url);
-        continue;
-      }
-      if (!res.ok) return null;
-      const html = (await res.text()).slice(0, 2_000_000);
-      const article = html.match(/<article[\s\S]*?<\/article>/i)?.[0] ?? html.match(/<main[\s\S]*?<\/main>/i)?.[0] ?? html;
-      const clean = stripHtml(article.replace(/<(nav|header|footer|aside|form)[\s\S]*?<\/\1>/gi, " "));
-      return clean.length > 200 ? clean.slice(0, 12_000) : null;
-    }
-    return null;
-  } catch {
-    return null;
-  }
 }
 
 /** Numéro de semaine ISO (clé du brief hebdomadaire). */

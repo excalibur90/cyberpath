@@ -44,7 +44,7 @@ const progressSchema = z.object({
   xp: z.number().min(0),
   activity: z.record(z.string().max(10), z.number().min(0)),
   notes: z.record(id, z.string().max(20_000)),
-  veille: z.object({ read: z.array(id).max(2000), saved: z.array(id).max(500) }),
+  veille: z.object({ read: z.array(id).max(2000), saved: z.array(id).max(500), lastVisit: z.string().max(40).optional() }),
   exams: z.record(
     id,
     z

@@ -12,7 +12,7 @@ import { ConceptChip, LevelBadge, ProgressBar, StatusBadge, btn } from "@/compon
 import { findModule } from "@/data/tracks";
 import { labsForModule } from "@/data/labs";
 import { CATEGORY_LABEL } from "@/data/veille";
-import { XP, conceptKey, moduleMastery, newCardState, recommendFor, suggestedLessonVariant } from "@/lib/learning";
+import { XP, conceptKey, moduleMastery, newCardState, recommendFor } from "@/lib/learning";
 import type { VeilleFeed, VeilleItem } from "@/lib/types";
 
 const KIND_LABEL = { cours: "Cours", lab: "Lab", doc: "Documentation", video: "Vidéo" };
@@ -29,9 +29,15 @@ export function ModuleView({
   moduleId,
   initialStep,
   initialExpress,
+  lesson,
+  initialQuestion,
 }: {
   moduleId: string;
   initialStep?: number;
+  /** Leçon rédigée à l'avance (null si pas encore écrite). */
+  lesson: string | null;
+  /** Question à proposer au tuteur à l'ouverture (ex. depuis un article de veille). */
+  initialQuestion?: string;
   initialExpress?: boolean;
 }) {
   const { track, module } = findModule(moduleId)!;
@@ -40,7 +46,9 @@ export function ModuleView({
   const [step, setStep] = useState<number | null>(initialExpress ? 3 : (initialStep ?? null));
   const [validateMode, setValidateMode] = useState<"quiz" | "express">(initialExpress ? "express" : "quiz");
   const stepsRef = useRef<HTMLOListElement>(null);
-  const [injected, setInjected] = useState<{ id: number; text: string; mode?: TutorMode } | undefined>();
+  const [injected, setInjected] = useState<{ id: number; text: string; mode?: TutorMode } | undefined>(
+    initialQuestion ? { id: 1, text: initialQuestion, mode: "free" } : undefined,
+  );
   const [news, setNews] = useState<VeilleItem[]>([]);
   const [freeReview, setFreeReview] = useState(0);
 
@@ -168,12 +176,7 @@ export function ModuleView({
               ))}
             </ul>
           </details>
-          <LessonView
-            moduleId={moduleId}
-            suggested={suggestedLessonVariant(progress, track, module)}
-            onAsk={(t) => askTutor(t, "explain")}
-            onRead={onRead}
-          />
+          <LessonView module={module} markdown={lesson} onAsk={(t) => askTutor(t, "explain")} onRead={onRead} />
           <NextStep label={STEPS[1].label} onClick={() => goTo(1)} />
         </section>
 
@@ -320,10 +323,9 @@ export function ModuleView({
             On oublie environ la moitié de ce qu&apos;on apprend en quelques jours. La révision espacée te repose chaque carte juste avant que tu
             l&apos;oublies : quelques minutes par jour suffisent.
           </p>
-          {!bankState.bank ? (
+          {!moduleCards.length ? (
             <p className="mt-4 text-sm text-muted">
-              Les cartes sont créées en même temps que la banque de questions.{" "}
-              <button onClick={() => setStep(3)} className="text-text underline underline-offset-4">Va à l&apos;étape Valider</button> pour la préparer.
+              Les cartes de ce module arrivent avec sa leçon.
             </p>
           ) : (
             <div className="mt-4 flex flex-col gap-4">

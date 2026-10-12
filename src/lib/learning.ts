@@ -143,13 +143,6 @@ export function recommendFor(p: Progress, track: Track, m: Module): Recommendati
   return "later";
 }
 
-export function suggestedLessonVariant(p: Progress, track: Track, m: Module): "essentiel" | "complet" {
-  const lvl = trackLevel(p, track.id);
-  const mastery = moduleMastery(p, m);
-  if ((lvl && LEVEL_RANK[lvl] >= LEVEL_RANK[m.level]) || (mastery !== null && mastery >= 60)) return "essentiel";
-  return "complet";
-}
-
 // ───────────── Sélection adaptative des questions ─────────────
 
 function shuffle<T>(arr: T[]): T[] {

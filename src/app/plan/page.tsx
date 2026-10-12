@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useProgress } from "@/components/ProgressProvider";
 import { LearnHeader } from "@/components/LearnTabs";
-import { PrepareAhead } from "@/components/PrepareAhead";
 import { Stat, btn } from "@/components/ui";
 import { certifications } from "@/data/certifications";
 import { DAY, buildPlan } from "@/lib/learning";
@@ -29,13 +28,6 @@ export default function PlanPage() {
   const end = loadedAt + plan.weeks * 7 * DAY;
   const weeks = [...new Set([...plan.items.map((i) => i.startWeek), ...plan.milestones.map((m) => m.week)])].sort((a, b) => a - b);
   const expressCount = plan.items.filter((i) => i.mode === "express").length;
-  const idsUntil = (week: number) => plan.items.filter((i) => i.startWeek < week).map((i) => i.module.id);
-  const scopes = [
-    { label: "Cette semaine", moduleIds: idsUntil(1) },
-    { label: "4 semaines", moduleIds: idsUntil(4) },
-    { label: "Tout le plan", moduleIds: plan.items.map((i) => i.module.id).slice(0, 40) },
-  ].filter((s) => s.moduleIds.length > 0);
-
   return (
     <div className="animate-fade">
       <LearnHeader intro="Recalculé à chaque visite selon ta progression et ton niveau. Les modules sous ton niveau se valident par test express." />
@@ -68,12 +60,6 @@ export default function PlanPage() {
           <Link href="/diagnostic" className={link}>Passe le test de positionnement</Link> : les modules que tu maîtrises passeront en test express et ton plan
           sera plus court.
         </p>
-      )}
-
-      {scopes.length > 0 && (
-        <div className="mt-12">
-          <PrepareAhead scopes={scopes} />
-        </div>
       )}
 
       <ol className="mt-12">

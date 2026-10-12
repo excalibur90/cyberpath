@@ -223,3 +223,54 @@ body {
   background: var(--bg);
   color: var(--text);
 }
+
+/* Encadrés pédagogiques dans les leçons */
+.md .callout {
+  margin: 1.6em 0;
+  border-radius: 8px;
+  padding: 0.9em 1.1em;
+  border-left: 3px solid var(--border);
+  background: var(--surface-2);
+}
+.md .callout > * + * {
+  margin-top: 0.5em;
+}
+.md .callout-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.md .callout-important {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}
+.md .callout-important .callout-title {
+  color: var(--accent);
+}
+.md .callout-tip {
+  border-left-color: var(--success);
+  background: var(--success-soft);
+}
+.md .callout-tip .callout-title {
+  color: var(--success);
+}
+.md .callout-warning {
+  border-left-color: var(--warning);
+  background: var(--warning-soft);
+}
+.md .callout-warning .callout-title {
+  color: var(--warning);
+}
+.md .callout-example {
+  border-left-color: var(--text);
+}
+.md h2,
+.md h3 {
+  scroll-margin-top: 5rem;
+}
+.mermaid-svg svg {
+  max-width: 100%;
+  height: auto;
+}

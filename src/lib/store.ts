@@ -1,7 +1,7 @@
 import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
-import type { Bank, PrepBatch, Progress, Settings, UsageEntry, VeilleFeed } from "./types";
+import type { Bank, Progress, Settings, UsageEntry, VeilleFeed } from "./types";
 
 // Stockage local en fichiers JSON : l'application est mono-utilisateur et tourne sur ton poste.
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -69,24 +69,8 @@ export async function getSettings(): Promise<Settings> {
 
 export const saveSettings = (s: Settings) => locked(() => writeFile(dir("settings.json"), s));
 
-// ───────────── Contenu généré (mis en cache pour ne le payer qu'une fois) ─────────────
-// Les identifiants de module sont validés contre le catalogue avant d'arriver ici,
-// ce qui empêche toute traversée de répertoire.
-
-export type LessonVariant = "essentiel" | "complet";
-
-export async function getLesson(moduleId: string, variant: LessonVariant): Promise<string | null> {
-  const files = variant === "complet" ? [`${moduleId}.complet.md`, `${moduleId}.md`] : [`${moduleId}.essentiel.md`];
-  for (const f of files) {
-    try {
-      return await fs.readFile(dir("lessons", f), "utf8");
-    } catch {}
-  }
-  return null;
-}
-
-export const saveLesson = (moduleId: string, variant: LessonVariant, markdown: string) =>
-  writeFile(dir("lessons", `${moduleId}.${variant}.md`), markdown);
+// ───────────── Questions supplémentaires générées par l'IA (à la demande) ─────────────
+// Les identifiants de module sont validés contre le catalogue avant d'arriver ici.
 
 export const getBank = (moduleId: string) => readFile<Bank>(dir("banks", `${moduleId}.json`));
 export const saveBank = (bank: Bank) => writeFile(dir("banks", `${bank.moduleId}.json`), bank);
@@ -118,23 +102,3 @@ export const recordUsage = (entry: UsageEntry) =>
 export const getVeilleFeed = () => readFile<VeilleFeed>(dir("veille", "feed.json"));
 export const saveVeilleFeed = (feed: VeilleFeed) => writeFile(dir("veille", "feed.json"), feed);
 
-const safeName = (s: string) => s.replace(/[^a-zA-Z0-9_-]/g, "");
-
-export async function getVeilleText(kind: "explain" | "digest", key: string): Promise<string | null> {
-  try {
-    return await fs.readFile(dir("veille", kind, `${safeName(key)}.md`), "utf8");
-  } catch {
-    return null;
-  }
-}
-
-export const saveVeilleText = (kind: "explain" | "digest", key: string, md: string) =>
-  writeFile(dir("veille", kind, `${safeName(key)}.md`), md);
-
-// ───────────── Préparations en lot (API Batch) ─────────────
-
-export async function getBatches(): Promise<PrepBatch[]> {
-  return (await readFile<PrepBatch[]>(dir("batches.json"))) ?? [];
-}
-
-export const saveBatches = (batches: PrepBatch[]) => locked(() => writeFile(dir("batches.json"), batches.slice(-50)));

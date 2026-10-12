@@ -40,8 +40,6 @@ export default function TodayPage() {
       .then((r) => r.json())
       .then(setFeed)
       .catch(() => {});
-    // Enregistre les leçons et quiz préparés en lot depuis la dernière visite.
-    fetch("/api/prepare").catch(() => {});
   }, []);
 
   if (!loaded) return <p className="text-sm text-muted">Chargement…</p>;

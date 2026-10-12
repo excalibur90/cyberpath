@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useProgress } from "@/components/ProgressProvider";
 import { ConceptChip, btn } from "@/components/ui";
 import type { useBank } from "@/components/useBank";
-import { questionsForModules } from "@/data/questions";
 import { postJson } from "@/lib/client";
 import { XP, bankExhausted, conceptKey, newCardState, pickQuestions, updateMastery } from "@/lib/learning";
 import { costHint } from "@/lib/pricing";
@@ -14,6 +13,7 @@ export const PASS_SCORE = 80;
 // En mode quiz, le QCM compte pour 80 % de la note et la question ouverte pour 20 %.
 const MCQ_WEIGHT = 0.8;
 const LEVEL_NAME = ["", "Bases", "Application", "Avancé"];
+const MIN_TO_VALIDATE = 6;
 
 type Phase = "intro" | "mcq" | "open" | "result";
 
@@ -31,7 +31,7 @@ export function QuizView({
   onAskTutor: (text: string) => void;
 }) {
   const { progress, settings, update, award } = useProgress();
-  const { bank, loading, generating, error: bankError, generate, preparing } = bankState;
+  const { bank, loading, generating, error: bankError, extend } = bankState;
   const [phase, setPhase] = useState<Phase>("intro");
   const [questions, setQuestions] = useState<BankQuestion[]>([]);
   const [index, setIndex] = useState(0);
@@ -66,25 +66,14 @@ export function QuizView({
     return () => window.removeEventListener("keydown", onKey);
   });
   const hint = (task: "bank" | "grade") => costHint(settings?.provider, settings?.preset, task);
-  // Questions fixes du module (rédigées à la main) : elles enrichissent la banque, ou servent seules d'entraînement gratuit.
-  const statics: BankQuestion[] = questionsForModules([module.id]).map((q) => ({
-    id: q.id,
-    level: q.level,
-    concept: q.concept,
-    question: q.question,
-    options: q.options,
-    answerIndex: q.answer,
-    explanation: q.explanation,
-  }));
+  // Il faut au moins 6 questions pour valider un module ; en dessous, le quiz sert d'entraînement.
+  const canValidate = (bank?.questions.length ?? 0) >= MIN_TO_VALIDATE;
   const [practice, setPractice] = useState(false);
 
-  function start(practiceOnly = false) {
-    if (!bank && !practiceOnly) return;
-    const pool = bank
-      ? { ...bank, questions: [...bank.questions, ...statics] }
-      : { moduleId: module.id, generatedAt: "", questions: statics, open: [], cards: [] };
-    const picked = pickQuestions(pool, progress, track, module, practiceOnly ? "quiz" : mode);
-    setPractice(practiceOnly);
+  function start() {
+    if (!bank?.questions.length) return;
+    const picked = pickQuestions(bank, progress, track, module, mode);
+    setPractice(!canValidate);
     setQuestions(picked);
     setAnswers([]);
     setIndex(0);
@@ -92,7 +81,7 @@ export function QuizView({
     setOpenAnswer("");
     setResult(null);
     setError("");
-    setOpen(practiceOnly || express || !bank?.open.length ? null : bank.open[Math.floor(Math.random() * bank.open.length)]);
+    setOpen(express || !bank.open.length ? null : bank.open[Math.floor(Math.random() * bank.open.length)]);
     setPhase("mcq");
   }
 
@@ -216,35 +205,19 @@ export function QuizView({
             ? "8 questions difficiles, sans correction pendant le test. Si tu obtiens 80 %, le module est validé directement : pas besoin de refaire ce que tu sais déjà."
             : "6 questions choisies selon tes points faibles, corrigées immédiatement, puis 1 question ouverte corrigée par l'IA. Le module est validé à 80 %."}
         </p>
-        {!bank ? (
+        {!bank?.questions.length ? (
+          <p className="mt-4 text-sm text-muted">Les questions de ce module arrivent avec sa leçon.</p>
+        ) : (
           <>
-            <p className="mt-4 max-w-md text-xs text-muted">
-              La banque de questions de ce module n&apos;existe pas encore. Elle est générée une seule fois (12 questions, 3 questions ouvertes, 10
-              cartes de révision), puis chaque quiz est gratuit.
-            </p>
-            {preparing && (
-              <p className="mt-3 border-l-2 border-accent pl-3 text-sm">
-                Cette banque est en préparation à moitié prix (lot lancé depuis ton plan). Reviens dans quelques minutes, ou génère-la tout de suite au
-                tarif normal.
+            {!canValidate && (
+              <p className="mt-4 max-w-md text-xs text-muted">
+                Ce module n&apos;a encore que {bank.questions.length} questions : le quiz sert d&apos;entraînement et ne valide pas le module.
               </p>
             )}
-            {bankError && <p className="mt-3 text-sm text-danger">{bankError}</p>}
-            <div className="mt-5 flex flex-wrap gap-3">
-              <button onClick={() => generate()} disabled={generating} className={preparing ? btn.secondary : btn.primary}>
-                {generating ? "Préparation de la banque…" : "Préparer la banque de questions"}
-                {!generating && <span className="text-xs opacity-70">{hint("bank")}</span>}
-              </button>
-              {!express && statics.length > 0 && (
-                <button onClick={() => start(true)} className={btn.secondary}>
-                  S&apos;entraîner sur {statics.length} questions de base <span className="text-xs opacity-70">gratuit</span>
-                </button>
-              )}
-            </div>
+            <button onClick={start} className={`${btn.primary} mt-5`}>
+              {express ? "Commencer le test express" : "Commencer le quiz"}
+            </button>
           </>
-        ) : (
-          <button onClick={() => start()} className={`${btn.primary} mt-5`}>
-            {express ? "Commencer le test express" : "Commencer le quiz"} <span className="text-xs opacity-70">gratuit</span>
-          </button>
         )}
       </div>
     );
@@ -402,15 +375,15 @@ export function QuizView({
         )}
 
         <div className="flex flex-wrap gap-3">
-          <button onClick={() => start(practice)} className={btn.primary}>{express ? "Refaire un test express" : "Nouveau quiz"}</button>
+          <button onClick={start} className={btn.primary}>{express ? "Refaire un test express" : "Nouveau quiz"}</button>
           {weakest && (
             <button onClick={() => onAskTutor(`Je dois retravailler la notion « ${weakest} ». Explique-la-moi en partant de mes erreurs, puis vérifie que j'ai compris.`)} className={btn.secondary}>
               Retravailler « {weakest} » avec le tuteur
             </button>
           )}
           {exhausted && (
-            <button onClick={() => generate(true)} disabled={generating} className={btn.secondary}>
-              {generating ? "Ajout de questions…" : `Ajouter de nouvelles questions (${hint("bank")})`}
+            <button onClick={extend} disabled={generating} className={btn.secondary}>
+              {generating ? "Ajout de questions…" : `Toutes les questions vues : en générer 12 nouvelles avec l'IA (${hint("bank")})`}
             </button>
           )}
         </div>

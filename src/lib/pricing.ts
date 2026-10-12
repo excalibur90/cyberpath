@@ -17,14 +17,23 @@ export const MODEL_LABEL: Record<string, string> = {
   "claude-haiku-5-5": "Haiku 5.5",
 };
 
+/**
+ * L'IA ne sert que là où rien ne peut être écrit à l'avance : dialoguer, corriger une réponse rédigée,
+ * conseiller selon ta situation, et produire des questions supplémentaires quand les questions fixes sont épuisées.
+ * Les cours, quiz, cartes, labs, examens et la veille fonctionnent sans elle.
+ */
 export const TASK_LABEL: Record<AITask, string> = {
-  lesson: "Leçons",
-  bank: "Banques de quiz et de cartes",
   tutor: "Tuteur",
-  advisor: "Conseiller certifications",
   grade: "Correction des questions ouvertes",
-  veille: "Explications de veille",
-  digest: "Brief de veille",
+  advisor: "Conseiller certifications",
+  bank: "Questions supplémentaires",
+};
+
+export const TASK_FREQUENCY: Record<AITask, string> = {
+  tutor: "par message",
+  grade: "par réponse corrigée",
+  advisor: "par message",
+  bank: "par lot de 12 questions, à la demande",
 };
 
 interface Route {
@@ -32,63 +41,45 @@ interface Route {
   effort: Effort;
 }
 
-/**
- * Chaque tâche utilise le modèle le moins cher qui la fait bien.
- * Le contenu généré une seule fois et réutilisé (leçons, banques) mérite un meilleur modèle ;
- * les tâches simples et fréquentes (correction, résumés) passent par Haiku, 40 fois moins cher qu'Opus.
- */
 export const PRESETS: Record<Preset, { label: string; description: string; tasks: Record<AITask, Route> }> = {
   eco: {
     label: "Économique",
-    description: "Le moins cher possible. Qualité correcte, explications parfois moins fines.",
+    description: "Haiku partout : quelques dixièmes de centime par message.",
     tasks: {
-      lesson: { model: "claude-sonnet-5-5", effort: "low" },
-      bank: { model: "claude-haiku-5-5", effort: "medium" },
       tutor: { model: "claude-haiku-5-5", effort: "low" },
-      advisor: { model: "claude-haiku-5-5", effort: "medium" },
       grade: { model: "claude-haiku-5-5", effort: "low" },
-      veille: { model: "claude-haiku-5-5", effort: "low" },
-      digest: { model: "claude-haiku-5-5", effort: "low" },
+      advisor: { model: "claude-haiku-5-5", effort: "medium" },
+      bank: { model: "claude-haiku-5-5", effort: "medium" },
     },
   },
   equilibre: {
     label: "Équilibré (recommandé)",
-    description: "Opus pour les leçons (générées une seule fois), Sonnet pour le tuteur et les quiz, Haiku pour le reste.",
+    description: "Sonnet pour le tuteur et le conseiller, Haiku pour les corrections.",
     tasks: {
-      lesson: { model: "claude-opus-5-5", effort: "medium" },
-      bank: { model: "claude-sonnet-5-5", effort: "medium" },
       tutor: { model: "claude-sonnet-5-5", effort: "low" },
-      advisor: { model: "claude-sonnet-5-5", effort: "medium" },
       grade: { model: "claude-haiku-5-5", effort: "low" },
-      veille: { model: "claude-haiku-5-5", effort: "low" },
-      digest: { model: "claude-haiku-5-5", effort: "medium" },
+      advisor: { model: "claude-sonnet-5-5", effort: "medium" },
+      bank: { model: "claude-sonnet-5-5", effort: "medium" },
     },
   },
   qualite: {
     label: "Qualité maximale",
-    description: "Opus presque partout. Environ 3 fois plus cher que le mode équilibré.",
+    description: "Opus pour le tuteur : explications les plus fines, environ 2 fois plus cher.",
     tasks: {
-      lesson: { model: "claude-opus-5-5", effort: "high" },
-      bank: { model: "claude-opus-5-5", effort: "medium" },
       tutor: { model: "claude-opus-5-5", effort: "medium" },
-      advisor: { model: "claude-opus-5-5", effort: "medium" },
       grade: { model: "claude-sonnet-5-5", effort: "low" },
-      veille: { model: "claude-haiku-5-5", effort: "medium" },
-      digest: { model: "claude-sonnet-5-5", effort: "low" },
+      advisor: { model: "claude-opus-5-5", effort: "medium" },
+      bank: { model: "claude-opus-5-5", effort: "medium" },
     },
   },
 };
 
 /** Volumes typiques observés par tâche (sortie = texte + réflexion du modèle), pour afficher une estimation avant l'appel. */
-const TYPICAL: Record<AITask | "lessonShort", { in: number; out: number }> = {
-  lesson: { in: 1800, out: 7500 },
-  lessonShort: { in: 1800, out: 3000 },
-  bank: { in: 2200, out: 8000 },
+const TYPICAL: Record<AITask, { in: number; out: number }> = {
   tutor: { in: 3500, out: 900 },
-  advisor: { in: 6000, out: 1500 },
   grade: { in: 900, out: 500 },
-  veille: { in: 5000, out: 900 },
-  digest: { in: 5000, out: 1400 },
+  advisor: { in: 6000, out: 1500 },
+  bank: { in: 2200, out: 8000 },
 };
 
 export function costOf(model: string, u: { input: number; output: number; cacheRead: number; cacheWrite: number }) {
@@ -96,9 +87,9 @@ export function costOf(model: string, u: { input: number; output: number; cacheR
   return (u.input * p.in + u.cacheWrite * p.in * 1.25 + u.cacheRead * p.in * 0.1 + u.output * p.out) / 1e6;
 }
 
-export function estimateCost(preset: Preset, task: AITask, variant?: "lessonShort"): number {
+export function estimateCost(preset: Preset, task: AITask): number {
   const route = PRESETS[preset].tasks[task];
-  const t = TYPICAL[variant ?? task];
+  const t = TYPICAL[task];
   return costOf(route.model, { input: t.in, output: t.out, cacheRead: 0, cacheWrite: 0 });
 }
 
@@ -109,9 +100,9 @@ export function formatUsd(n: number) {
 }
 
 /** Libellé court affiché sur les boutons qui déclenchent un appel payant. */
-export function costHint(provider: Provider | undefined, preset: Preset | undefined, task: AITask, variant?: "lessonShort") {
+export function costHint(provider: Provider | undefined, preset: Preset | undefined, task: AITask) {
   if (provider === "ollama") return "gratuit, IA locale";
   if (!preset) return "";
-  const cost = estimateCost(preset, task, variant);
+  const cost = estimateCost(preset, task);
   return cost < 0.01 ? "moins de 0,01 $" : `≈ ${formatUsd(cost)}`;
 }

@@ -157,7 +157,7 @@ export interface Progress {
   /** XP gagnés par jour (clé AAAA-MM-JJ, heure locale). */
   activity: Record<string, number>;
   notes: Record<string, string>;
-  veille: { read: string[]; saved: string[] };
+  veille: { read: string[]; saved: string[]; lastVisit?: string };
   /** Historique des examens blancs, par certification. */
   exams: Record<string, ExamAttempt[]>;
   /** Labs interactifs, par identifiant. */
@@ -256,7 +256,7 @@ export interface LabProgress {
 export type Provider = "claude" | "ollama";
 export type Preset = "eco" | "equilibre" | "qualite";
 export type Effort = "low" | "medium" | "high";
-export type AITask = "lesson" | "bank" | "tutor" | "advisor" | "grade" | "veille" | "digest";
+export type AITask = "tutor" | "grade" | "advisor" | "bank";
 
 export interface Settings {
   provider: Provider;
@@ -330,17 +330,6 @@ export interface UsageSummary {
   cacheReadTokens: number;
 }
 
-/** Préparation à l'avance de leçons et de banques, envoyée à l'API Batch (moitié prix). */
-export interface PrepBatch {
-  id: string;
-  createdAt: string;
-  status: "en_cours" | "termine";
-  estimate: number;
-  cost?: number;
-  endedAt?: string;
-  items: { customId: string; moduleId: string; kind: "lesson" | "bank"; variant?: "essentiel" | "complet"; result?: "ok" | "erreur" }[];
-}
-
 // ───────────── Veille ─────────────
 
 export type VeilleCategory = "alerte" | "vuln" | "actu" | "recherche" | "reglementaire";
@@ -357,6 +346,11 @@ export interface VeilleItem {
   date: string;
   modules: string[];
   tracks: string[];
+  /** CVE citées dans le titre ou le résumé. */
+  cves?: string[];
+  /** CVE citées dont l'exploitation est confirmée (catalogue KEV de la CISA). */
+  exploited?: string[];
+  ransomware?: boolean;
 }
 
 export interface KevItem {
