@@ -9,9 +9,14 @@ import { z } from "zod";
 export function rejectCrossOrigin(req: Request): Response | null {
   const origin = req.headers.get("origin");
   if (!origin) return null;
-  const host = req.headers.get("host");
+  // Hôtes acceptés : celui de la requête, celui transmis par un proxy local (Tailscale Serve),
+  // et ceux déclarés dans ALLOWED_ORIGINS. Une page d'un autre site ne peut forger aucun de ces en-têtes.
+  const allowed = new Set(
+    [req.headers.get("host"), req.headers.get("x-forwarded-host"), ...(process.env.ALLOWED_ORIGINS ?? "").split(",").map((o) => o.trim().replace(/^https?:\/\//, ""))]
+      .filter(Boolean),
+  );
   try {
-    if (new URL(origin).host === host) return null;
+    if (allowed.has(new URL(origin).host)) return null;
   } catch {
     // origine illisible : refusée ci-dessous
   }

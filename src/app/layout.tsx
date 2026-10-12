@@ -13,6 +13,9 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: "CyberPath",
   description: "Apprendre la cybersécurité pas à pas, avec un tuteur IA, une veille intégrée et un guide des certifications.",
+  // Ajoutée à l'écran d'accueil de l'iPhone, l'application s'ouvre en plein écran, sans la barre de Safari.
+  appleWebApp: { capable: true, title: "CyberPath", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 // viewport-fit=cover : sur iPhone, la page occupe tout l'écran et respecte les zones sûres (encoche, barre d'accueil).

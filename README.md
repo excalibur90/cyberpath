@@ -1,64 +1,59 @@
 # CyberPath
 
-Application web locale pour apprendre la cybersécurité pas à pas : parcours adaptatifs, tuteur IA, révision espacée, veille intégrée et guide des certifications.
+Application web pour apprendre la cybersécurité pas à pas, jusqu'à vraiment maîtriser les notions : leçons illustrées, quiz adaptatifs, révision espacée, labs, examens blancs, veille automatisée et guide des certifications. Elle tourne sur ton ordinateur et s'utilise aussi depuis ton iPhone.
+
+**L'essentiel fonctionne sans IA et ne coûte rien.** L'IA (Claude ou un modèle local) sert seulement de tuteur, quand tu le demandes.
 
 ## Ce que contient l'application
 
-Une interface simple, organisée autour de ce qu'on fait chaque jour : **Aujourd'hui**, **Parcours**, **Révision**, **Veille**, **Certifications**. Les paramètres sont en bas de la barre latérale, et tout est accessible par la recherche `Ctrl+K`.
+Cinq espaces, ce qu'on fait chaque jour : **Aujourd'hui**, **Parcours**, **Révision**, **Veille**, **Certifications**. Tout est aussi accessible par la recherche (`Ctrl+K`).
 
-### Aujourd'hui
-La liste des actions utiles du moment, chacune avec son bouton :
-- reprendre le module en cours, directement à la bonne étape ;
-- réviser les cartes dues ;
-- commencer le prochain module du plan, ou le valider par test express s'il est sous ton niveau.
+### Quatre parcours, un module en cinq étapes
+Fondamentaux, Défensif / SOC, GRC, Sécurité du cloud : 32 modules au total. Chaque module suit le même chemin :
 
-On y trouve aussi le programme de la semaine, les dernières alertes de sécurité et l'avancement par parcours.
+1. **Découvrir** : une leçon rédigée, avec schémas (séquences, flux, architectures), tableaux, exemples concrets et encadrés « À retenir ». Surligne un passage pour le faire expliquer par le tuteur.
+2. **Comprendre** : explique chaque notion avec tes mots (technique de Feynman), sans IA ; le tuteur reste disponible pour aller plus loin.
+3. **Pratiquer** : un exercice guidé, un lab interactif corrigé automatiquement, des ressources gratuites et l'actualité liée au module.
+4. **Valider** : un quiz à 80 % (questions choisies selon tes points faibles), suivi d'une question ouverte que tu compares au corrigé. Ou un **test express** pour valider directement ce que tu sais déjà.
+5. **Réviser** : des cartes en répétition espacée, reposées juste avant que tu les oublies.
 
-### Apprendre sans perdre de temps
-- **Accueil personnalisé** : métier visé, temps disponible, budget. Il en découle un **plan d'étude** recalculé à chaque visite.
-- **Test de positionnement adaptatif** : 5 questions par parcours, de difficulté ajustée à chaque réponse.
-- **Test express** : un module sous ton niveau se valide en 8 questions difficiles.
-- **Leçon « Essentiel » (10 min) ou « Complet » (30 min)**, selon ton niveau.
-- **Maîtrise par notion**, utilisée par le tuteur et par le choix des questions.
+| Parcours | Leçons | QCM | Questions ouvertes | Cartes |
+|---|---|---|---|---|
+| Fondamentaux | 10/10 | 120 | 20 | 86 |
+| Défensif / SOC, GRC, Cloud | en cours de rédaction | banque initiale | | |
 
-### Un module = 5 étapes
-Découvrir (leçon), Comprendre (tuteur), Pratiquer (exercice et ressources), Valider (quiz ou test express), Réviser (cartes en répétition espacée). Un bouton « Étape suivante » enchaîne les étapes, et chaque étape a son lien direct (`?etape=1` à `5`).
+### Ne pas perdre de temps
+- **Test de positionnement adaptatif** : 5 questions par parcours, dont la difficulté s'ajuste à chaque réponse. Les modules sous ton niveau se valident par test express.
+- **Plan d'étude** calculé selon ton objectif et ton temps disponible.
+- **Maîtrise par notion**, mise à jour à chaque réponse, utilisée pour choisir les questions.
+- **Clavier** : 1 à 4 pour répondre, Entrée pour continuer.
 
-### Efficacité
-- **Préparer à l'avance** (page Plan) : les leçons et quiz de la semaine, de 4 semaines ou de tout le plan sont générés en lot par l'API Batch d'Anthropic, **50 % moins cher**, sans attente pendant l'étude.
-- **Quiz au clavier** : 1 à 4 (ou A à D) pour répondre, Entrée pour continuer.
-- **Relances en un clic** dans le tuteur : plus simple, un exemple concret, vérifie que j'ai compris, résume en 3 points.
-- **Surligner un passage** de la leçon pour le faire expliquer.
-- **Ctrl+K** : continuer le module en cours, réviser, ouvrir n'importe quel module, notion ou certification.
-- **Veille** : compteur d'articles non lus et « Tout marquer comme lu ».
+### Examens blancs et labs
+- **Examens blancs** pour 10 certifications (Security+, ISC2 CC, CySA+, SC-200, ISO 27001 LI, EBIOS RM, CISSP, SC-900, AWS Security, CCSK) : chronomètre, domaines pondérés comme l'examen, questions à revoir, score par domaine.
+- **10 labs interactifs** : force brute SSH, événements Windows, en-têtes de phishing, beaconing, politique IAM AWS, pod Kubernetes, analyse de risque EBIOS, en-têtes HTTP, priorisation CVSS/EPSS/KEV, et un générateur infini de sous-réseaux.
 
-### Examens blancs et labs (sans IA, gratuits)
-- **Examens blancs** pour 10 certifications (Security+, ISC2 CC, CySA+, SC-200, ISO 27001 LI, EBIOS RM, CISSP, SC-900, AWS Security, CCSK) : chronomètre, domaines pondérés comme l'examen officiel (répartition indicative), questions marquées pour revoir, raccourcis clavier, score par domaine et modules à revoir. Questions tirées d'une banque fixe de 98 questions rédigées à la main et des banques générées.
-- **10 labs interactifs** : force brute SSH dans auth.log, événements Windows, en-têtes de phishing, beaconing dans des logs proxy, politique IAM AWS, pod Kubernetes dangereux, analyse de risque EBIOS, en-têtes HTTP, priorisation CVSS/EPSS/KEV, et un générateur infini d'exercices de sous-réseaux. Correction automatique, indices progressifs, score.
-- La banque fixe enrichit aussi les quiz de module, et permet un **entraînement gratuit** même avant de générer la banque d'un module.
+### Veille automatisée
+12 sources fiables (CERT-FR, CNIL, ZATAZ, Le Monde Informatique, WeLiveSecurity, The Hacker News, BleepingComputer, SANS ISC, Krebs, Google Project Zero…) et le catalogue **CISA KEV**, rafraîchis automatiquement. Sans aucun appel à l'IA :
 
-### Veille sécurité intégrée
-12 flux gratuits (CERT-FR, CNIL, ZATAZ, Le Monde Informatique, WeLiveSecurity, The Hacker News, BleepingComputer, SANS ISC, Krebs, Google Project Zero) et le catalogue **CISA KEV**. Chaque article est relié aux modules concernés. L'IA peut expliquer un article à la demande, et un brief hebdomadaire est disponible (tous deux mis en cache).
+- chaque article est **relié aux modules** concernés et reçoit une **priorité** (gravité, exploitation confirmée, lien avec ton objectif, fraîcheur) ;
+- les CVE citées sont **croisées avec le catalogue KEV** : « exploitation confirmée », usage par des rançongiciels ;
+- une **analyse** par article : pourquoi c'est important, CVE avec liens NVD, réflexes professionnels à appliquer ;
+- un **brief de la semaine** : articles prioritaires, sujets dominants, failles exploitées par éditeur, et une action concrète (le lab ou l'exercice du sujet le plus présent).
 
 ### Certifications
-23 certifications avec prix relevés en octobre 2026 : tes objectifs et leur avancement, filtres, comparateur, analyses comparatives et conseiller IA.
+23 certifications avec prix relevés en octobre 2026, filtres, comparateur, analyses comparatives, parcours conseillé par métier et examens blancs.
 
-## Coûts de l'IA, maîtrisés
+## L'IA, seulement quand elle est utile
 
-| Profil | Leçons | Quiz et cartes | Tuteur | Corrections, veille |
-|---|---|---|---|---|
-| Économique | Sonnet 5.5 | Haiku 5.5 | Haiku 5.5 | Haiku 5.5 |
-| **Équilibré** (par défaut) | Opus 5.5 | Sonnet 5.5 | Sonnet 5.5 | Haiku 5.5 |
-| Qualité maximale | Opus 5.5 | Opus 5.5 | Opus 5.5 | Haiku ou Sonnet |
+| Usage | Sans IA | Avec IA (facultatif) |
+|---|---|---|
+| Leçons, QCM, cartes, labs, examens, veille | ✓ gratuit | |
+| Question ouverte | comparaison au corrigé | correction détaillée |
+| Comprendre une notion | explication avec tes mots | tuteur : explications, exercices, simulations d'entretien |
+| Choisir une certification | catalogue et comparateur | conseiller personnalisé |
+| Plus de questions | 12 par module (Fondamentaux) | 12 de plus, à la demande |
 
-- Leçons, banques de questions, explications de veille et briefs sont générés **une seule fois** puis enregistrés. Quiz, révisions, plan, positionnement et veille sont ensuite **gratuits**.
-- La **préparation en lot** (API Batch) divise par deux le coût des leçons et des quiz.
-- Le cache de prompt de l'API facture à 10 % le contexte déjà envoyé dans les conversations du tuteur.
-- L'historique envoyé au tuteur est limité, et ses réponses sont volontairement courtes.
-- Un **budget mensuel** (10 $ par défaut) bloque les appels au-delà. Les dépenses sont suivies par tâche dans Paramètres.
-- Chaque bouton qui déclenche un appel payant affiche son coût estimé.
-
-Ordre de grandeur pour les 32 modules en mode Équilibré : environ 7,70 $ pour les leçons complètes et les quiz, ou **3,90 $ préparés en lot**. Ensuite, environ 0,02 $ par message au tuteur.
+Coût indicatif avec le profil Équilibré : environ **0,02 $ par message** au tuteur (Sonnet 5.5), moins d'un centime par correction (Haiku 5.5). Le cache de prompt réduit le coût des conversations, un **budget mensuel** (10 $ par défaut) bloque les appels au-delà, et chaque bouton payant affiche son coût estimé.
 
 ## Installation
 
@@ -66,69 +61,74 @@ Prérequis : Node.js 20 ou plus récent.
 
 ```bash
 npm install
+cp .env.example .env.local
 ```
 
-### Option 1 : Claude (recommandé)
+L'IA est facultative. Pour l'activer :
 
-1. Crée une clé API sur la console Anthropic et fixe une limite de dépense mensuelle.
-2. Copie `.env.example` en `.env.local` et colle ta clé :
-
-   ```
-   ANTHROPIC_API_KEY=sk-ant-...
-   ```
-
-### Option 2 : IA locale gratuite (Ollama)
-
-1. Installe Ollama depuis ollama.com.
-2. Télécharge un modèle : `ollama pull qwen3:8b` (environ 5 Go, 16 Go de RAM conseillés).
-3. Dans **Paramètres**, choisis « IA locale ».
+- **Claude** : crée une clé sur la console Anthropic, fixe une limite de dépense mensuelle, puis colle-la dans `.env.local` (`ANTHROPIC_API_KEY=…`). La clé n'est jamais saisie dans l'interface.
+- **IA locale gratuite (Ollama)** : installe Ollama, télécharge un modèle (`ollama pull qwen3:8b`, 16 Go de RAM conseillés), puis choisis « IA locale » dans Paramètres.
 
 ## Lancer l'application
 
 ```bash
-npm run dev
+npm run build
+npm start
 ```
 
-Puis ouvre http://127.0.0.1:3000.
+Puis ouvre http://127.0.0.1:3000. Pour développer, `npm run dev` recharge l'application à chaque modification.
+
+## Sur iPhone
+
+Le serveur n'écoute que sur ta machine. Pour l'ouvrir depuis ton iPhone, le plus simple et le plus sûr est **Tailscale** : un réseau privé chiffré entre tes appareils, gratuit pour un usage personnel, qui fournit une adresse HTTPS valide. Rien n'est exposé sur Internet.
+
+1. Installe Tailscale sur ton ordinateur et sur ton iPhone (App Store), et connecte-toi avec le même compte.
+2. Dans la console Tailscale, active **MagicDNS** et **HTTPS Certificates** (section DNS).
+3. Dans `.env.local`, définis un mot de passe : `APP_PASSWORD=…` (protection supplémentaire, conseillée).
+4. Lance l'application (`npm run build` puis `npm start`), puis dans un autre terminal :
+
+   ```bash
+   tailscale serve --bg 3000
+   ```
+
+   La commande affiche l'adresse, du type `https://mon-pc.tail1234.ts.net`.
+5. Sur l'iPhone, ouvre cette adresse dans Safari, connecte-toi, puis **Partager → Sur l'écran d'accueil**. CyberPath s'ouvre alors en plein écran, comme une application, avec une barre d'onglets en bas.
+
+À savoir :
+
+- ta progression est la même sur l'ordinateur et sur l'iPhone (elle est enregistrée sur l'ordinateur) ;
+- l'ordinateur doit être allumé et connecté ; `tailscale serve --bg` reste actif après un redémarrage, l'application doit simplement être relancée ;
+- pour arrêter le partage : `tailscale serve reset`.
 
 ## Tes données
 
-Tout reste sur ton poste, dans le dossier `data/` (ignoré par git) :
-
-- `progress.json` : progression, maîtrise, révisions, notes ;
-- `settings.json` : paramètres ;
-- `lessons/`, `banks/` : contenu généré par l'IA (réutilisé gratuitement) ;
-- `veille/` : cache des flux, explications et briefs ;
-- `usage.json` : historique des dépenses IA ;
-- `batches.json` : préparations en lot en cours ou terminées.
-
-Pense à exporter ta progression depuis **Paramètres** de temps en temps.
+Tout reste sur ton ordinateur, dans le dossier `data/` (ignoré par git) : progression, paramètres, questions supplémentaires générées, cache de la veille, historique des dépenses IA. Pense à exporter ta progression depuis **Paramètres** de temps en temps.
 
 ## Sécurité
 
-- Le serveur n'écoute que sur `127.0.0.1` : il n'est pas accessible depuis le réseau.
-- La clé API n'est jamais saisie dans l'interface : elle reste dans `.env.local`.
-- Les routes API refusent les requêtes venant d'autres sites (protection CSRF), ce qui empêche une page web d'utiliser tes crédits.
-- Toutes les entrées sont validées (schémas Zod) et les identifiants de module sont vérifiés contre le catalogue (pas de traversée de répertoire).
-- Veille :
-  - l'explication d'un article ne télécharge que des pages des domaines des sources configurées, en revérifiant le domaine à chaque redirection (pas de SSRF) ;
-  - le contenu des articles est présenté à l'IA comme une donnée, jamais comme une instruction (prévention de l'injection de prompt).
-- L'adresse d'Ollama doit pointer vers la machine locale.
+- Le serveur n'écoute que sur `127.0.0.1`. L'accès depuis le téléphone passe par Tailscale, chiffré et limité à tes appareils.
+- Mot de passe facultatif (`APP_PASSWORD`) : cookie de session `HttpOnly`, `SameSite=Lax` et `Secure` en HTTPS, comparaison à temps constant, limitation des essais, aucune redirection ouverte.
+- Les routes API refusent les requêtes venant d'autres sites (protection CSRF), ce qui empêche une page web d'utiliser tes crédits d'API.
+- Toutes les entrées sont validées (schémas Zod) et les identifiants vérifiés contre le catalogue (pas de traversée de répertoire).
+- Les schémas des leçons sont rendus en mode strict, et le contenu des flux de veille n'est jamais interprété comme du HTML.
+- La clé API reste dans `.env.local`, jamais dans l'interface ni dans le dépôt. L'adresse d'Ollama doit pointer vers la machine locale.
 
 ## Faire évoluer le contenu
 
 | Quoi | Où |
 |---|---|
+| Leçons (Markdown, schémas Mermaid, encadrés `> [!TIP]`) | `src/content/lessons/<module>.md` |
+| QCM, questions ouvertes et cartes de chaque module | `src/data/content/<parcours>.ts` |
 | Parcours et modules | `src/data/tracks.ts` |
 | Certifications, prix, analyses comparatives | `src/data/certifications.ts` |
-| Test de positionnement | `src/data/diagnostic.ts` |
-| Banque fixe de questions | `src/data/questions.ts` |
 | Examens blancs | `src/data/exams.ts` |
 | Labs interactifs | `src/data/labs.ts` |
-| Sources de veille et liens actualité → modules | `src/data/veille.ts` |
-| Moteur pédagogique (maîtrise, révision espacée, plan, adaptation) | `src/lib/learning.ts` |
-| Modèles et coûts par tâche | `src/lib/pricing.ts` |
-| Préparation en lot (API Batch) | `src/lib/ai/batch.ts` |
-| Prompts du tuteur, des leçons, des quiz et de la veille | `src/lib/ai/prompts.ts` |
+| Test de positionnement | `src/data/diagnostic.ts` |
+| Sources de veille, rattachement aux modules, réflexes | `src/data/veille.ts`, `src/data/reflexes.ts` |
+| Priorité et brief de la veille | `src/lib/digest.ts` |
+| Moteur pédagogique (maîtrise, révision espacée, plan) | `src/lib/learning.ts` |
+| Modèles et coûts de l'IA | `src/lib/pricing.ts`, `src/lib/ai/prompts.ts` |
 
-Les prix des certifications changent souvent : vérifie-les sur les sites officiels et mets à jour `PRICES_CHECKED_ON` quand tu les rafraîchis.
+Dans `src/data/content`, les identifiants des questions et des cartes dépendent de leur position : on ajoute toujours à la fin d'une liste, pour ne pas perdre l'historique de révision.
+
+Les prix des certifications changent souvent : vérifie-les sur les sites officiels et mets à jour `PRICES_CHECKED_ON`.
