@@ -101,10 +101,25 @@ export default function SettingsPage() {
             </button>
           ))}
         </div>
-        <p className="mt-4 flex items-center gap-2 text-xs text-muted">
-          <span className={`size-1.5 shrink-0 rounded-full ${status ? (status.ok ? "bg-success" : "bg-warning") : "bg-border"}`} />
-          {status ? status.message : "Vérification…"}
-        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
+          <span className="flex items-center gap-2">
+            <span className={`size-1.5 shrink-0 rounded-full ${status ? (status.ok ? "bg-success" : "bg-warning") : "bg-border"}`} />
+            {status ? status.message : "Vérification…"}
+          </span>
+          <button
+            onClick={() => {
+              setStatus(null);
+              fetch("/api/ai/status", { method: "POST" })
+                .then((r) => r.json())
+                .then(setStatus)
+                .catch(() => setStatus({ ok: false, message: "Le test n'a pas pu être lancé." }));
+            }}
+            disabled={!status}
+            className="text-text underline decoration-border underline-offset-4 hover:decoration-text disabled:opacity-40"
+          >
+            Tester la connexion
+          </button>
+        </div>
       </section>
 
       {settings.provider === "claude" ? (
