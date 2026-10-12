@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight, ClipboardCheck } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ChatPanel } from "@/components/ChatPanel";
@@ -26,6 +27,28 @@ const SORTS = {
   handsOn: { label: "Trier par côté pratique", fn: (a: Certification, b: Certification) => b.handsOn - a.handsOn },
 };
 const LEVEL_ORDER: Record<CertLevel, number> = { entree: 0, intermediaire: 1, avance: 2, expert: 3 };
+
+/** Couleur par niveau de certification, du plus accessible au plus exigeant. */
+const LEVEL_COLOR: Record<CertLevel, string> = {
+  entree: "var(--success)",
+  intermediaire: "var(--t-cloud)",
+  avance: "var(--t-grc)",
+  expert: "var(--t-fondamentaux)",
+};
+
+/** Jauge de 1 à 5, en petits segments. */
+function Meter({ value, label }: { value: number; label: string }) {
+  return (
+    <span className="flex items-center gap-2" title={`${label} : ${value}/5`}>
+      <span className="w-20 text-muted sm:w-auto">{label}</span>
+      <span className="flex gap-0.5" aria-label={`${value} sur 5`}>
+        {[1, 2, 3, 4, 5].map((i) => (
+          <span key={i} className={`h-1.5 w-3 rounded-full ${i <= value ? "bg-text" : "bg-surface-2"}`} />
+        ))}
+      </span>
+    </span>
+  );
+}
 
 const select = "select-plain cursor-pointer py-1 text-sm text-muted outline-none hover:text-text";
 const link = "text-text underline decoration-border underline-offset-4 hover:decoration-text";
@@ -110,48 +133,70 @@ export function CertCatalog() {
           </label>
         </div>
         <p className="mt-3 text-xs text-muted">
-          {list.length} certifications · coche jusqu&apos;à 3 lignes pour les comparer · prix relevés en {PRICES_CHECKED_ON}, à vérifier sur le site officiel
+          {list.length} certifications · coche « Comparer » sur 2 ou 3 certifications · prix relevés en {PRICES_CHECKED_ON}, à vérifier sur le site officiel
           avant d&apos;acheter
         </p>
 
-        <ul className="mt-6 divide-y divide-border border-y border-border">
-          {list.map((c) => (
-            <li key={c.id} className="flex gap-4 py-6">
-              <input
-                type="checkbox"
-                aria-label={`Comparer ${c.name}`}
-                checked={compare.includes(c.id)}
-                disabled={!compare.includes(c.id) && compare.length >= 3}
-                onChange={() => toggleCompare(c.id)}
-                className="mt-1.5 self-start accent-[var(--text)]"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-                  <Link href={`/certifications/${c.id}`} className="font-medium hover:text-accent">
-                    {c.name}
-                  </Link>
-                  <span className="shrink-0 text-sm tabular-nums">{c.priceDisplay}</span>
+        <ul className="mt-6 grid gap-3">
+          {list.map((c) => {
+            const best = progress.exams[c.id]?.length ? Math.max(...progress.exams[c.id].map((a) => a.score)) : null;
+            const checked = compare.includes(c.id);
+            return (
+              <li
+                key={c.id}
+                style={{ "--lc": LEVEL_COLOR[c.level] } as React.CSSProperties}
+                className={`rounded-2xl border p-5 transition-colors ${checked ? "border-text" : "border-border hover:border-[color-mix(in_oklab,var(--lc)_45%,var(--border))]"}`}
+              >
+                <div className="flex items-start gap-4">
+                  <span
+                    className="grid size-11 shrink-0 place-items-center rounded-xl bg-[color-mix(in_oklab,var(--lc)_14%,transparent)] text-xs font-bold tracking-tight text-[var(--lc)]"
+                    aria-hidden
+                  >
+                    {c.vendor.replace(/[^A-Za-z0-9]/g, "").slice(0, 4).toUpperCase()}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+                      <Link href={`/certifications/${c.id}`} className="font-semibold leading-snug hover:text-accent">
+                        {c.name}
+                      </Link>
+                      <span className="shrink-0 self-start rounded-full bg-surface-2 px-2.5 py-0.5 text-sm font-medium tabular-nums">{c.priceDisplay}</span>
+                    </div>
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted">
+                      <span className="font-medium text-[var(--lc)]">{CERT_LEVEL_LABEL[c.level]}</span>· {c.vendor} · {EXAM_FORMAT_LABEL[c.format]}
+                    </p>
+                    <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted">{c.why}</p>
+                    {c.status && <p className="mt-2 text-xs text-warning">{c.status}</p>}
+                    <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs">
+                      <Meter value={c.recognitionFr} label="France" />
+                      <Meter value={c.recognitionIntl} label="International" />
+                      <Meter value={c.handsOn} label="Pratique" />
+                    </div>
+                    <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-3 text-xs text-muted">
+                      <Link href={`/certifications/${c.id}`} className="flex items-center gap-1 font-medium text-text hover:text-accent">
+                        Détails <ArrowRight size={13} />
+                      </Link>
+                      {getExam(c.id) && (
+                        <Link href={`/certifications/${c.id}/examen`} className="flex items-center gap-1 hover:text-text">
+                          <ClipboardCheck size={13} /> Examen blanc{best !== null ? ` · ${best} %` : ""}
+                        </Link>
+                      )}
+                      <GoalButton certId={c.id} compact />
+                      <label className="ml-auto flex cursor-pointer items-center gap-1.5">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          disabled={!checked && compare.length >= 3}
+                          onChange={() => toggleCompare(c.id)}
+                          className="accent-[var(--text)]"
+                        />
+                        Comparer
+                      </label>
+                    </div>
+                  </div>
                 </div>
-                <p className="mt-1 text-xs text-muted">
-                  {c.vendor} · {CERT_LEVEL_LABEL[c.level]} · {EXAM_FORMAT_LABEL[c.format]}
-                </p>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{c.why}</p>
-                {c.status && <p className="mt-2 text-xs text-warning">{c.status}</p>}
-                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
-                  <span>France {c.recognitionFr}/5</span>
-                  <span>International {c.recognitionIntl}/5</span>
-                  <span>Pratique {c.handsOn}/5</span>
-                  <Link href={`/certifications/${c.id}`} className="hover:text-text">Détails →</Link>
-                  {getExam(c.id) && (
-                    <Link href={`/certifications/${c.id}/examen`} className="hover:text-text">
-                      Examen blanc{progress.exams[c.id]?.length ? ` · ${Math.max(...progress.exams[c.id].map((a) => a.score))} %` : ""}
-                    </Link>
-                  )}
-                  <GoalButton certId={c.id} compact />
-                </div>
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       </section>
 

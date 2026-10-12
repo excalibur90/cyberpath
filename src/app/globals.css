@@ -290,3 +290,78 @@ body {
   max-width: 100%;
   height: auto;
 }
+
+/* ───── Leçons : structure plus visuelle (titres, tableaux, synthèse) ───── */
+
+/* Titres de section précédés d'un repère coloré. */
+.md h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding-top: 1.4em;
+  border-top: 1px solid var(--border);
+}
+.md h2::before {
+  content: "";
+  width: 0.35em;
+  height: 1.1em;
+  border-radius: 999px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.md > h2:first-child {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 0;
+}
+
+/* Tableaux présentés comme des cartes, avec un en-tête teinté. */
+.md table {
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  width: max-content;
+  max-width: 100%;
+}
+.md thead th {
+  background: var(--surface-2);
+}
+.md th,
+.md td {
+  padding: 0.6em 1em;
+}
+.md tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Code en ligne légèrement surligné. */
+.md :not(pre) > code {
+  background: var(--surface-2);
+  border-radius: 0.35em;
+  padding: 0.1em 0.35em;
+  font-size: 0.88em;
+}
+
+/* « À retenir » : la synthèse finale devient une liste à cocher mentale. */
+.md h2#a-retenir + ul {
+  list-style: none;
+  padding: 1.1rem 1.25rem;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--border));
+  background: color-mix(in oklab, var(--accent) 7%, var(--bg));
+}
+.md h2#a-retenir + ul > li {
+  position: relative;
+  padding-left: 1.7em;
+}
+.md h2#a-retenir + ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 1.05em;
+  height: 1.05em;
+  border-radius: 999px;
+  background: var(--accent)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E")
+    center / 70% no-repeat;
+}

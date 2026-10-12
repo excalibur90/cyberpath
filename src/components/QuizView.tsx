@@ -1,8 +1,10 @@
 "use client";
 
+import { CircleCheck, CircleX, RotateCcw, Trophy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useProgress } from "@/components/ProgressProvider";
 import { ConceptChip, btn } from "@/components/ui";
+import { Ring, trackVars } from "@/components/visual";
 import type { useBank } from "@/components/useBank";
 import { postJson } from "@/lib/client";
 import { XP, bankExhausted, conceptKey, newCardState, pickQuestions, updateMastery } from "@/lib/learning";
@@ -243,7 +245,7 @@ export function QuizView({
     const chosen = answers[index];
     const revealed = !express && chosen !== undefined;
     return (
-      <div ref={mcqRef}>
+      <div ref={mcqRef} style={trackVars(track.id)}>
         <div className="mb-4 flex items-center justify-between gap-3 text-sm text-muted">
           <span>
             Question {index + 1}/{questions.length}
@@ -254,32 +256,55 @@ export function QuizView({
             <span className="text-xs">· {q.concept}</span>
           </span>
         </div>
-        <div className="mb-8 h-0.5 overflow-hidden rounded-full bg-surface-2">
-          <div className="h-full bg-accent transition-all" style={{ width: `${(index / questions.length) * 100}%` }} />
+        <div className="mb-8 flex gap-1" aria-hidden>
+          {questions.map((qq, i) => {
+            const a = answers[i];
+            const tone =
+              a === undefined
+                ? i === index
+                  ? "bg-[color-mix(in_oklab,var(--tc)_45%,var(--surface-2))]"
+                  : "bg-surface-2"
+                : express
+                  ? "bg-[var(--tc)]"
+                  : a === qq.answerIndex
+                    ? "bg-success"
+                    : "bg-danger";
+            return <span key={qq.id} className={`h-1.5 flex-1 rounded-full transition-colors ${tone}`} />;
+          })}
         </div>
         <div key={q.id} className="animate-fade">
           <p className="whitespace-pre-wrap text-lg leading-relaxed">{q.question}</p>
           <div className="mt-6 flex flex-col gap-2">
             {q.options.map((opt, j) => {
-              let style = "border-border hover:border-muted";
-              if (revealed && j === q.answerIndex) style = "border-success text-success";
-              else if (revealed && j === chosen) style = "border-danger text-danger";
-              else if (chosen === j) style = "border-text";
+              let style = "border-border hover:border-[var(--tc)] hover:bg-[color-mix(in_oklab,var(--tc)_5%,transparent)]";
+              let badge = "border-border text-muted";
+              if (revealed && j === q.answerIndex) {
+                style = "border-success bg-success-soft";
+                badge = "border-success bg-success text-white dark:text-black";
+              } else if (revealed && j === chosen) {
+                style = "border-danger bg-danger-soft";
+                badge = "border-danger bg-danger text-white dark:text-black";
+              } else if (chosen === j) {
+                style = "border-[var(--tc)]";
+                badge = "border-[var(--tc)] bg-[var(--tc)] text-white dark:text-black";
+              }
               return (
                 <button
                   key={j}
                   onClick={() => answer(j)}
                   disabled={chosen !== undefined}
-                  className={`flex gap-3 rounded-lg border px-4 py-3 text-left text-sm transition-colors disabled:cursor-default ${style}`}
+                  className={`flex items-center gap-3 rounded-xl border px-4 py-3.5 text-left text-sm transition-colors disabled:cursor-default ${style}`}
                 >
-                  <span className="font-mono text-muted">{String.fromCharCode(65 + j)}</span>
-                  <span className="whitespace-pre-wrap">{opt}</span>
+                  <span className={`grid size-7 shrink-0 place-items-center rounded-lg border text-xs font-semibold ${badge}`}>
+                    {revealed && j === q.answerIndex ? <CircleCheck size={15} /> : revealed && j === chosen ? <CircleX size={15} /> : String.fromCharCode(65 + j)}
+                  </span>
+                  <span className="whitespace-pre-wrap leading-relaxed">{opt}</span>
                 </button>
               );
             })}
           </div>
           {revealed && (
-            <div className="animate-fade mt-6 border-l-2 border-border pl-4 text-sm">
+            <div className={`animate-fade mt-6 rounded-xl border-l-4 p-4 text-sm ${chosen === q.answerIndex ? "border-success bg-success-soft" : "border-danger bg-danger-soft"}`}>
               <p className={`font-medium ${chosen === q.answerIndex ? "text-success" : "text-danger"}`}>
                 {chosen === q.answerIndex ? "Exact" : "Pas tout à fait"}
               </p>
@@ -368,10 +393,20 @@ export function QuizView({
     const exhausted = bank ? bankExhausted(bank, progress, module.id) : false;
     const weakest = Object.entries(result.perConcept).find(([, v]) => v.ok < v.total)?.[0];
     return (
-      <div className="animate-fade flex flex-col gap-8">
-        <div>
-          <p className={`text-4xl font-semibold tabular-nums tracking-tight ${result.passed ? "text-success" : "text-text"}`}>{result.total} %</p>
-          <p className="mt-2 text-sm">
+      <div className="animate-fade flex flex-col gap-8" style={trackVars(track.id)}>
+        <div className="flex items-center gap-5">
+          <Ring value={result.total / 100} size={96} stroke={8} color={result.passed ? "var(--success)" : "var(--tc)"}>
+            <span className="leading-none">
+              <span className="block text-xl font-semibold tabular-nums">{result.total}%</span>
+              <span className="text-[10px] text-muted">objectif {PASS_SCORE}</span>
+            </span>
+          </Ring>
+          <div>
+          <p className="flex items-center gap-2 text-lg font-semibold">
+            {result.passed ? <Trophy size={20} className="text-success" /> : <RotateCcw size={18} className="text-[var(--tc)]" />}
+            {result.passed ? "Bravo !" : "Presque !"}
+          </p>
+          <p className="mt-1 text-sm">
             {practice
               ? "Entraînement terminé : ta maîtrise des notions est mise à jour. Pour valider le module, il faut la banque complète."
               : result.passed
@@ -381,6 +416,7 @@ export function QuizView({
                 : `Encore un effort : il faut ${PASS_SCORE} %.`}
           </p>
           {!result.passed && express && <p className="mt-1 text-sm text-muted">Pas de souci : suis le module normalement, tu iras vite sur ce que tu sais déjà.</p>}
+          </div>
         </div>
 
         <div>

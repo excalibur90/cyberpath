@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Markdown, headings } from "@/components/Markdown";
+import { trackColor } from "@/components/visual";
+import { findModule } from "@/data/tracks";
 import type { Module } from "@/lib/types";
 
 /** Leçon rédigée à l'avance : lecture, table des matières, et tuteur au surlignage. */
@@ -18,6 +20,8 @@ export function LessonView({
 }) {
   const [selection, setSelection] = useState<{ text: string; x: number; y: number } | null>(null);
   const [activeId, setActiveId] = useState("");
+  // Avancement de la lecture (0 à 1), ou -1 quand la leçon n'est pas affichée.
+  const [read, setRead] = useState(-1);
   const container = useRef<HTMLDivElement>(null);
   const sentinel = useRef<HTMLDivElement>(null);
   const toc = markdown ? headings(markdown) : [];
@@ -36,6 +40,28 @@ export function LessonView({
     obs.observe(el);
     return () => obs.disconnect();
   }, [markdown, onRead]);
+
+  // Barre d'avancement de la lecture, fixée en haut de l'écran.
+  useEffect(() => {
+    const measure = () => {
+      const el = container.current;
+      if (!el || !el.offsetParent) return setRead(-1);
+      const rect = el.getBoundingClientRect();
+      // Arrondi au pour cent : évite de redessiner à chaque pixel de défilement.
+      setRead(Math.round(Math.max(0, Math.min(1, (window.innerHeight * 0.4 - rect.top) / rect.height)) * 100) / 100);
+    };
+    measure();
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    const visibility = new MutationObserver(measure);
+    const section = container.current?.closest("section");
+    if (section) visibility.observe(section, { attributes: true, attributeFilter: ["hidden"] });
+    return () => {
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+      visibility.disconnect();
+    };
+  }, [markdown]);
 
   // Table des matières : met en évidence la section en cours de lecture.
   useEffect(() => {
@@ -79,6 +105,11 @@ export function LessonView({
 
   return (
     <div className="grid gap-10 xl:grid-cols-[1fr_13rem]">
+      {read >= 0 && (
+        <div className="fixed inset-x-0 top-0 z-40 h-1 bg-transparent" aria-hidden>
+          <div className="h-full rounded-r-full transition-[width] duration-150" style={{ width: `${read * 100}%`, background: trackColor(findModule(module.id)?.track.id ?? "") }} />
+        </div>
+      )}
       <div className="min-w-0">
         <p className="mb-8 text-xs text-muted">≈ {minutes} min de lecture · surligne un passage pour le faire expliquer par le tuteur</p>
         <div ref={container} className="relative max-w-2xl" onMouseUp={onMouseUp}>
