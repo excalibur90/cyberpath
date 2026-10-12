@@ -178,10 +178,10 @@ body {
   color: var(--muted);
 }
 .md table {
-  display: block;
-  overflow-x: auto;
   border-collapse: collapse;
   font-size: 0.92em;
+  /* Dans un tableau, on ne coupe jamais un mot ou une adresse IP en plein milieu. */
+  overflow-wrap: normal;
 }
 .md th,
 .md td {
@@ -286,8 +286,10 @@ body {
 .md h3 {
   scroll-margin-top: 5rem;
 }
+/* La largeur du schéma est calculée par le composant : le SVG la remplit, sans plafond imposé par Mermaid. */
 .mermaid-svg svg {
-  max-width: 100%;
+  width: 100%;
+  max-width: none !important;
   height: auto;
 }
 
@@ -315,12 +317,13 @@ body {
   margin-top: 0;
 }
 
-/* Tableaux présentés comme des cartes, avec un en-tête teinté. */
-.md table {
+/* Tableaux présentés comme des cartes, avec un en-tête teinté ; défilement horizontal si besoin. */
+.md .table-wrap {
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: 0.9rem;
-  width: max-content;
-  max-width: 100%;
 }
 .md thead th {
   background: var(--surface-2);
@@ -331,6 +334,60 @@ body {
 }
 .md tbody tr:last-child td {
   border-bottom: 0;
+}
+
+/*
+ * Sur petit écran, un tableau trop large devient une pile de cartes :
+ * une carte par ligne, chaque valeur précédée du nom de sa colonne.
+ */
+.md .table-wrap:has(> table.stacked) {
+  width: auto;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+}
+.md table.stacked,
+.md table.stacked tbody,
+.md table.stacked tr {
+  display: block;
+}
+.md table.stacked thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.md table.stacked tr {
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  padding: 0.35em 0;
+}
+.md table.stacked tr + tr {
+  margin-top: 0.75em;
+}
+.md table.stacked td {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, 34%) 1fr;
+  gap: 0.75em;
+  padding: 0.45em 1em;
+  border-bottom: 1px solid var(--border);
+}
+.md table.stacked tr td:last-child {
+  border-bottom: 0;
+}
+.md table.stacked td:first-child {
+  font-weight: 600;
+}
+.md table.stacked td::before {
+  content: attr(data-label);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+  padding-top: 0.15em;
+}
+.md table.stacked td:empty {
+  display: none;
 }
 
 /* Code en ligne légèrement surligné. */

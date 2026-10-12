@@ -28,16 +28,19 @@ AES chiffre des blocs de 16 octets. Pour chiffrer un message plus long, il faut 
 | **GCM** | mode compteur + étiquette d'authentification | **recommandé** : chiffrement **authentifié** (confidentialité + intégrité) |
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph ECB["ECB : les motifs restent"]
+        direction TB
         A1["bloc « AAAA »"] --> B1["chiffré X"]
         A2["bloc « AAAA »"] --> B2["chiffré X (identique)"]
     end
     subgraph GCM["GCM : tout change"]
+        direction TB
         C1["bloc « AAAA »"] --> D1["chiffré Q"]
         C2["bloc « AAAA »"] --> D2["chiffré R"]
-        D2 --> T["+ étiquette d'intégrité"]
+        D1 & D2 --> T["+ étiquette d'intégrité du message"]
     end
+    ECB ~~~ GCM
 ```
 
 > [!WARNING]
