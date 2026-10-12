@@ -1,18 +1,14 @@
+import { fondamentaux } from "./content/fondamentaux";
+import type { ModuleContent, StaticCard, StaticOpen } from "./content/types";
+
+export type { StaticCard, StaticOpen } from "./content/types";
+
 /**
- * Contenu fixe par module, rédigé à la main : questions ouvertes (corrigées par l'IA si elle est configurée)
- * et cartes de révision. Les QCM sont dans questions.ts, les leçons dans src/content/lessons/.
+ * Contenu fixe par module, rédigé à la main (un fichier par parcours dans ./content) :
+ * QCM, questions ouvertes et cartes de révision. Les leçons sont dans src/content/lessons/.
  */
-export interface StaticOpen {
-  question: string;
-  expectedPoints: string[];
-}
+export const moduleContent: Record<string, ModuleContent> = { ...fondamentaux };
 
-export interface StaticCard {
-  concept: string;
-  front: string;
-  back: string;
-}
+export const staticOpen: Record<string, StaticOpen[]> = Object.fromEntries(Object.entries(moduleContent).map(([id, c]) => [id, c.open]));
 
-export const staticOpen: Record<string, StaticOpen[]> = {};
-
-export const staticCards: Record<string, StaticCard[]> = {};
+export const staticCards: Record<string, StaticCard[]> = Object.fromEntries(Object.entries(moduleContent).map(([id, c]) => [id, c.cards]));

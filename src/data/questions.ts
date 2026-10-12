@@ -1,5 +1,6 @@
 import type { StaticQuestion } from "@/lib/types";
 import { diagnosticQuestions } from "./diagnostic";
+import { moduleContent } from "./extras";
 
 /**
  * Banque fixe, rédigée à la main et vérifiée : elle fonctionne sans IA (examens blancs,
@@ -261,6 +262,19 @@ export const staticQuestions: StaticQuestion[] = [
     answer: 0,
     explanation,
   })),
+  // Contenu rédigé avec les leçons (src/data/content), identifiants dérivés de la position.
+  ...Object.entries(moduleContent).flatMap(([moduleId, c]) =>
+    c.questions.map(([concept, level, question, options, explanation], i) => ({
+      id: `s-${moduleId}-q${i + 1}`,
+      moduleId,
+      concept,
+      level,
+      question,
+      options,
+      answer: 0,
+      explanation,
+    })),
+  ),
 ];
 
 export const questionsForModules = (moduleIds: string[]) => staticQuestions.filter((q) => moduleIds.includes(q.moduleId));
