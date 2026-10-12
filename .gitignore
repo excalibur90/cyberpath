@@ -43,3 +43,7 @@ next-env.d.ts
 
 # progression, paramètres et leçons générées (données personnelles locales)
 /data
+
+# fichiers générés pour les assistants de code
+AGENTS.md
+CLAUDE.md
