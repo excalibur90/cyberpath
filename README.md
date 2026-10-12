@@ -78,6 +78,22 @@ npm start
 
 Puis ouvre http://127.0.0.1:3000. Pour développer, `npm run dev` recharge l'application à chaque modification.
 
+### Démarrage automatique (Windows)
+
+Pour que CyberPath se lance tout seul, sans fenêtre, à chaque ouverture de session :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install-autostart.ps1
+```
+
+Le script de démarrage ne fait rien si l'application tourne déjà, et recompile automatiquement si le code a changé depuis la dernière fois. Ses messages sont dans `data\server.log`.
+
+| Pour | Commande |
+|---|---|
+| Lancer maintenant en arrière-plan | `powershell -ExecutionPolicy Bypass -File scripts\start-cyberpath.ps1` |
+| Arrêter | `powershell -ExecutionPolicy Bypass -File scripts\stop-cyberpath.ps1` |
+| Désactiver le démarrage automatique | `powershell -ExecutionPolicy Bypass -File scripts\uninstall-autostart.ps1` |
+
 ## Sur iPhone
 
 Le serveur n'écoute que sur ta machine. Pour l'ouvrir depuis ton iPhone, le plus simple et le plus sûr est **Tailscale** : un réseau privé chiffré entre tes appareils, gratuit pour un usage personnel, qui fournit une adresse HTTPS valide. Rien n'est exposé sur Internet.
@@ -97,7 +113,7 @@ Le serveur n'écoute que sur ta machine. Pour l'ouvrir depuis ton iPhone, le plu
 À savoir :
 
 - ta progression est la même sur l'ordinateur et sur l'iPhone (elle est enregistrée sur l'ordinateur) ;
-- l'ordinateur doit être allumé et connecté ; `tailscale serve --bg` reste actif après un redémarrage, l'application doit simplement être relancée ;
+- l'ordinateur doit être allumé et connecté ; `tailscale serve --bg` reste actif après un redémarrage, et avec le démarrage automatique (ci-dessus) l'application se relance seule ;
 - pour arrêter le partage : `tailscale serve reset`.
 
 ## Tes données
