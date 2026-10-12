@@ -115,6 +115,8 @@ export interface ModuleProgress {
   lessonRead?: boolean;
   tutorTurns?: number;
   practiceDone?: boolean;
+  /** Notions que l'apprenant sait expliquer avec ses mots (étape « Comprendre » sans IA). */
+  explained?: string[];
   /** Questions de la banque déjà posées, pour varier les quiz. */
   seenQuestions?: string[];
 }

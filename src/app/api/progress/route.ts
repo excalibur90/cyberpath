@@ -18,6 +18,7 @@ const moduleProgress = z.object({
   lessonRead: z.boolean().optional(),
   tutorTurns: z.number().int().min(0).optional(),
   practiceDone: z.boolean().optional(),
+  explained: z.array(z.string().max(200)).max(30).optional(),
   seenQuestions: z.array(id).max(500).optional(),
 });
 

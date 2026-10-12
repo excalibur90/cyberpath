@@ -1,12 +1,13 @@
 "use client";
 
+import { ArrowRight, Check, Flame, ShieldAlert, SquareStack, Target, Zap } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useProgress } from "@/components/ProgressProvider";
-import { ProgressBar, SectionTitle, btn } from "@/components/ui";
+import { Bar, Ring, TrackIcon, trackColor, trackVars } from "@/components/visual";
 import { allModules, tracks } from "@/data/tracks";
-import { DAILY_GOAL, buildPlan, dayKey, dueCardIds, streak, trackCompletion } from "@/lib/learning";
-import type { ModuleProgress, VeilleFeed } from "@/lib/types";
+import { DAILY_GOAL, DAY, buildPlan, countValidated, dayKey, dueCardIds, streak, trackCompletion } from "@/lib/learning";
+import type { Module, ModuleProgress, Track, VeilleFeed } from "@/lib/types";
 
 const link = "text-text underline decoration-border underline-offset-4 hover:decoration-text";
 const STEP_NAMES = ["Découvrir", "Comprendre", "Pratiquer", "Valider"];
@@ -14,16 +15,9 @@ const STEP_NAMES = ["Découvrir", "Comprendre", "Pratiquer", "Valider"];
 /** Première étape non faite d'un module en cours (1 à 4). */
 function nextStep(p?: ModuleProgress) {
   if (!p?.lessonRead) return 1;
-  if (!p.tutorTurns) return 2;
+  if (!p.tutorTurns && !p.explained?.length) return 2;
   if (!p.practiceDone) return 3;
   return 4;
-}
-
-interface Action {
-  title: string;
-  detail: string;
-  href: string;
-  cta: string;
 }
 
 export default function TodayPage() {
@@ -49,138 +43,147 @@ export default function TodayPage() {
   const todayXp = progress.activity[dayKey(now)] ?? 0;
   const due = dueCardIds(progress, now);
   const plan = buildPlan(progress);
-  const thisWeek = plan.items.filter((i) => i.startWeek === 0);
   const current = allModules
     .map((e) => ({ ...e, p: progress.modules[e.module.id] }))
     .filter((e) => e.p?.status === "en_cours" && e.p.lastVisited)
     .sort((a, b) => (b.p!.lastVisited ?? "").localeCompare(a.p!.lastVisited ?? ""))[0];
   const next = plan.items.find((i) => i.module.id !== current?.module.id);
   const alerts = feed?.items.filter((i) => i.category === "alerte").slice(0, 3) ?? [];
-  const newKev = feed?.kev.filter((k) => Date.parse(k.dateAdded) >= now - 7 * 86_400_000).length ?? 0;
+  const newKev = feed?.kev.filter((k) => Date.parse(k.dateAdded) >= now - 7 * DAY).length ?? 0;
+  const hour = new Date(now).getHours();
   const date = new Date(now).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-
-  // Les actions du jour, de la plus utile à la moins urgente.
-  const actions: Action[] = [];
-  if (current) {
-    const step = nextStep(current.p);
-    actions.push({
-      title: current.module.title,
-      detail: `En cours · étape suivante : ${STEP_NAMES[step - 1]}`,
-      href: `/parcours/${current.track.id}/${current.module.id}?etape=${step}`,
-      cta: "Continuer",
-    });
-  }
-  if (due.length) {
-    actions.push({ title: `${due.length} carte(s) à réviser`, detail: "Quelques minutes, avant d'oublier", href: "/revision", cta: "Réviser" });
-  }
-  if (next && actions.length < 3) {
-    const express = next.mode === "express";
-    actions.push({
-      title: next.module.title,
-      detail: express ? "Sous ton niveau : à valider par test express" : `Prochain module du plan · ${next.track.title.split(" –")[0]} · ${next.hours} h`,
-      href: `/parcours/${next.track.id}/${next.module.id}${express ? "?etape=4&express=1" : ""}`,
-      cta: express ? "Test express" : "Commencer",
-    });
-  }
+  const validated = countValidated(progress);
+  const mastered = Object.values(progress.concepts).filter((c) => c.mastery >= 75).length;
 
   return (
-    <div className="animate-fade flex flex-col gap-14">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Aujourd&apos;hui</h1>
-        <p className="mt-1 text-sm text-muted">
-          <span className="first-letter:uppercase">{date}</span>
-          {days > 0 && ` · ${days} jour${days > 1 ? "s" : ""} d'affilée`}
-          {` · ${todayXp}/${DAILY_GOAL} XP`}
-        </p>
-        {!aiOk && (
-          <p className="mt-3 flex items-center gap-2 text-xs text-muted">
-            <span className="size-1.5 shrink-0 rounded-full bg-warning" />
-            <span>
-              IA non configurée : <Link href="/parametres" className={link}>ajouter une clé API ou choisir l&apos;IA locale</Link>
-            </span>
-          </p>
-        )}
+    <div className="animate-fade flex flex-col gap-10">
+      <header className="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p className="text-sm text-muted first-letter:uppercase">{date}</p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight">{hour >= 18 ? "Bonsoir" : "Bonjour"}</h1>
+        </div>
+        <div className="flex items-center gap-5">
+          <div className="flex items-center gap-2" title="Jours d'affilée avec au moins une activité">
+            <Flame size={22} className={days > 0 ? "text-[var(--streak)]" : "text-muted"} fill={days > 0 ? "currentColor" : "none"} strokeWidth={1.75} />
+            <div className="leading-tight">
+              <p className="text-lg font-semibold tabular-nums">{days}</p>
+              <p className="text-[11px] text-muted">jour{days > 1 ? "s" : ""} d&apos;affilée</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2" title="Objectif quotidien">
+            <Ring value={todayXp / DAILY_GOAL} size={44} stroke={5} color={todayXp >= DAILY_GOAL ? "var(--success)" : "var(--accent)"}>
+              {todayXp >= DAILY_GOAL ? <Check size={16} className="text-success" /> : <span className="text-[10px] font-medium tabular-nums">{todayXp}</span>}
+            </Ring>
+            <div className="leading-tight">
+              <p className="text-lg font-semibold tabular-nums">
+                {todayXp}
+                <span className="text-sm font-normal text-muted">/{DAILY_GOAL}</span>
+              </p>
+              <p className="text-[11px] text-muted">XP aujourd&apos;hui</p>
+            </div>
+          </div>
+        </div>
       </header>
 
+      {!aiOk && (
+        <p className="-mt-4 flex items-center gap-2 text-xs text-muted">
+          <span className="size-1.5 shrink-0 rounded-full bg-warning" />
+          <span>
+            Tuteur IA non configuré (tout le reste fonctionne sans) :{" "}
+            <Link href="/parametres" className={link}>ajouter une clé API ou une IA locale</Link>
+          </span>
+        </p>
+      )}
+
       {!progress.profile ? (
-        <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-medium">Commence par personnaliser ton parcours</p>
-            <p className="mt-1 text-sm text-muted">Métier visé, temps disponible et budget : une minute pour obtenir ton plan d&apos;étude.</p>
-          </div>
-          <Link href="/bienvenue" className={btn.primary}>Commencer</Link>
-        </section>
+        <Welcome />
+      ) : current ? (
+        <Hero track={current.track} module={current.module} p={current.p} label="Reprendre" />
+      ) : next ? (
+        <Hero track={next.track} module={next.module} p={progress.modules[next.module.id]} label={next.mode === "express" ? "Prochaine étape · test express" : "Prochaine étape"} express={next.mode === "express"} />
       ) : (
-        <section>
-          <SectionTitle>À faire</SectionTitle>
-          <ul className="divide-y divide-border border-y border-border">
-            {!progress.diagnostic && (
-              <li>
-                <Row
-                  title="Test de positionnement"
-                  detail="20 questions, 10 minutes, pour sauter ce que tu sais déjà"
-                  href="/diagnostic"
-                  cta="Passer le test"
-                  primary={actions.length === 0}
-                />
-              </li>
-            )}
-            {actions.map((a, i) => (
-              <li key={a.href}>
-                <Row {...a} primary={i === 0} />
-              </li>
-            ))}
-          </ul>
-          {actions.length === 0 && <p className="text-sm text-muted">Tout est validé. Bravo.</p>}
+        <p className="rounded-2xl border border-border p-6 text-sm">Tous les modules du plan sont validés. Bravo !</p>
+      )}
+
+      {progress.profile && (
+        <section className="grid gap-3 sm:grid-cols-2">
+          {!progress.diagnostic && (
+            <Task icon={<Target size={18} />} title="Test de positionnement" detail="20 questions pour sauter ce que tu sais déjà" href="/diagnostic" tone="var(--accent)" />
+          )}
+          {due.length > 0 && (
+            <Task icon={<SquareStack size={18} />} title={`${due.length} carte${due.length > 1 ? "s" : ""} à réviser`} detail="Quelques minutes, avant d'oublier" href="/revision" tone="var(--t-soc)" />
+          )}
+          {next && current && (
+            <Task
+              icon={next.mode === "express" ? <Zap size={18} /> : <ArrowRight size={18} />}
+              title={next.module.title}
+              detail={next.mode === "express" ? "Sous ton niveau : valide-le en 8 questions" : `Ensuite dans ton plan · ${next.hours} h`}
+              href={`/parcours/${next.track.id}/${next.module.id}${next.mode === "express" ? "?etape=4&express=1" : ""}`}
+              tone={trackColor(next.track.id)}
+            />
+          )}
         </section>
       )}
 
-      {progress.profile && thisWeek.length > 0 && (
-        <section>
-          <SectionTitle action={<Link href="/plan" className="text-xs text-muted hover:text-text">Tout le plan</Link>}>Cette semaine</SectionTitle>
-          <ul className="divide-y divide-border border-y border-border text-sm">
-            {thisWeek.map((i) => (
-              <li key={i.module.id}>
-                <Link href={`/parcours/${i.track.id}/${i.module.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:text-accent">
-                  <span className="truncate">{i.module.title}</span>
-                  <span className="shrink-0 text-xs text-muted">{i.mode === "express" ? "test express" : `${i.hours} h`}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <section className="grid gap-8 md:grid-cols-[1.2fr_1fr]">
+        <div>
+          <SectionHead title="Ta semaine" />
+          <WeekChart activity={progress.activity} now={now} />
+          <div className="mt-6 grid grid-cols-3 gap-3">
+            <Stat value={validated} label="modules validés" />
+            <Stat value={mastered} label="notions maîtrisées" />
+            <Stat value={progress.xp} label="XP au total" />
+          </div>
+        </div>
 
-      <section>
-        <SectionTitle action={<Link href="/veille" className="text-xs text-muted hover:text-text">Toute la veille</Link>}>Alertes de sécurité</SectionTitle>
-        {feed?.fetchedAt ? (
-          <>
-            <ul className="divide-y divide-border border-y border-border text-sm">
-              {alerts.map((a) => (
-                <li key={a.id}>
-                  <a href={a.link} target="_blank" rel="noopener noreferrer" className="block py-2.5 hover:text-accent">
-                    {a.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-2 text-xs text-muted">{newKev} faille(s) activement exploitée(s) ajoutée(s) cette semaine au catalogue CISA KEV</p>
-          </>
-        ) : (
-          <p className="text-sm text-muted">
-            <Link href="/veille" className={link}>Ouvre la veille</Link> pour charger les dernières alertes.
-          </p>
-        )}
+        <div>
+          <SectionHead title="Alertes de sécurité" href="/veille" action="Toute la veille" />
+          {feed?.fetchedAt ? (
+            <div className="rounded-2xl border border-border">
+              <ul className="divide-y divide-border">
+                {alerts.map((a) => (
+                  <li key={a.id}>
+                    <a href={a.link} target="_blank" rel="noopener noreferrer" className="flex gap-3 px-4 py-3 text-sm hover:bg-surface-2/60">
+                      <ShieldAlert size={16} className="mt-0.5 shrink-0 text-danger" />
+                      <span className="line-clamp-2 leading-snug">{a.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p className="border-t border-border px-4 py-3 text-xs text-muted">
+                <span className="font-semibold tabular-nums text-text">{newKev}</span> faille{newKev > 1 ? "s" : ""} activement exploitée{newKev > 1 ? "s" : ""} ajoutée
+                {newKev > 1 ? "s" : ""} cette semaine (CISA KEV)
+              </p>
+            </div>
+          ) : (
+            <p className="text-sm text-muted">
+              <Link href="/veille" className={link}>Ouvre la veille</Link> pour charger les dernières alertes.
+            </p>
+          )}
+        </div>
       </section>
 
       <section>
-        <SectionTitle action={<Link href="/parcours" className="text-xs text-muted hover:text-text">Parcours</Link>}>Progression</SectionTitle>
-        <div className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
+        <SectionHead title="Tes parcours" href="/parcours" action="Tout voir" />
+        <div className="grid gap-3 sm:grid-cols-2">
           {tracks.map((t) => {
             const c = trackCompletion(progress, t);
+            const goal = progress.profile?.goal === t.id;
             return (
-              <Link key={t.id} href={`/parcours/${t.id}`} className="block hover:opacity-70">
-                <ProgressBar value={c.ratio * 100} label={`${t.title.split(" –")[0]} · ${c.done}/${c.total}`} />
+              <Link
+                key={t.id}
+                href={`/parcours/${t.id}`}
+                style={trackVars(t.id)}
+                className="group flex items-center gap-4 rounded-2xl border border-border p-4 transition-colors hover:border-[var(--tc)]"
+              >
+                <TrackIcon trackId={t.id} size={44} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium">{t.title.split(" –")[0]}</p>
+                  <p className="mt-0.5 text-xs text-muted">
+                    {c.done}/{c.total} modules{goal ? " · ton objectif" : ""}
+                  </p>
+                  <Bar value={c.ratio * 100} color="var(--tc)" className="mt-2.5" />
+                </div>
               </Link>
             );
           })}
@@ -190,16 +193,142 @@ export default function TodayPage() {
   );
 }
 
-function Row({ title, detail, href, cta, primary }: Action & { primary?: boolean }) {
+/** Grande carte « Reprendre » : le module en cours, ses étapes, et un seul bouton. */
+function Hero({ track, module, p, label, express }: { track: Track; module: Module; p?: ModuleProgress; label: string; express?: boolean }) {
+  const step = express ? 4 : nextStep(p);
+  const done = [Boolean(p?.lessonRead), Boolean(p?.tutorTurns || p?.explained?.length), Boolean(p?.practiceDone), p?.status === "valide"];
+  const href = `/parcours/${track.id}/${module.id}?etape=${step}${express ? "&express=1" : ""}`;
   return (
-    <div className="flex items-center justify-between gap-4 py-4">
-      <div className="min-w-0">
-        <p className="truncate font-medium">{title}</p>
-        <p className="mt-0.5 text-sm text-muted">{detail}</p>
+    <section
+      style={trackVars(track.id)}
+      className="relative overflow-hidden rounded-3xl border border-[color-mix(in_oklab,var(--tc)_30%,var(--border))] bg-[linear-gradient(135deg,color-mix(in_oklab,var(--tc)_13%,var(--bg)),var(--bg)_70%)] p-6 sm:p-8"
+    >
+      <div className="flex items-start gap-4">
+        <TrackIcon trackId={track.id} size={48} />
+        <div className="min-w-0">
+          <p className="text-xs font-medium uppercase tracking-wide text-[var(--tc)]">
+            {label} · {track.title.split(" –")[0]}
+          </p>
+          <h2 className="mt-1 text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{module.title}</h2>
+          <p className="mt-1.5 text-sm text-muted">{module.summary}</p>
+        </div>
       </div>
-      <Link href={href} className={`${primary ? btn.primary : btn.secondary} shrink-0`}>
-        {cta}
+
+      <ol className="mt-7 grid grid-cols-4 gap-2" aria-label="Étapes du module">
+        {STEP_NAMES.map((s, i) => (
+          <li key={s}>
+            <span className={`block h-1.5 rounded-full ${done[i] ? "bg-[var(--tc)]" : i + 1 === step ? "bg-[color-mix(in_oklab,var(--tc)_40%,var(--surface-2))]" : "bg-surface-2"}`} />
+            <span className={`mt-1.5 block truncate text-[11px] ${i + 1 === step ? "font-medium text-text" : "text-muted"}`}>{s}</span>
+          </li>
+        ))}
+      </ol>
+
+      <Link
+        href={href}
+        className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[var(--tc)] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-transform hover:-translate-y-px dark:text-black"
+      >
+        {express ? "Passer le test express" : `Continuer : ${STEP_NAMES[step - 1]}`}
+        <ArrowRight size={16} />
       </Link>
+    </section>
+  );
+}
+
+function Welcome() {
+  const steps = [
+    { title: "Ton objectif", text: "Le métier visé et ton temps disponible." },
+    { title: "Ton niveau", text: "Un test court pour ne pas refaire ce que tu sais." },
+    { title: "Ton plan", text: "Les modules dans le bon ordre, semaine par semaine." },
+  ];
+  return (
+    <section className="rounded-3xl border border-border bg-[linear-gradient(135deg,var(--accent-soft),var(--bg)_70%)] p-6 sm:p-8">
+      <h2 className="text-xl font-semibold tracking-tight">Construisons ton parcours</h2>
+      <p className="mt-1.5 max-w-lg text-sm text-muted">Trois étapes, une minute : ensuite, chaque jour, l&apos;application te dit quoi faire.</p>
+      <ol className="mt-6 grid gap-4 sm:grid-cols-3">
+        {steps.map((s, i) => (
+          <li key={s.title} className="flex gap-3">
+            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-xs font-semibold text-accent-fg">{i + 1}</span>
+            <span>
+              <span className="block text-sm font-medium">{s.title}</span>
+              <span className="mt-0.5 block text-xs leading-relaxed text-muted">{s.text}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <Link href="/bienvenue" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-text px-4 py-2.5 text-sm font-medium text-bg hover:opacity-90">
+        Commencer <ArrowRight size={16} />
+      </Link>
+    </section>
+  );
+}
+
+function Task({ icon, title, detail, href, tone }: { icon: React.ReactNode; title: string; detail: string; href: string; tone: string }) {
+  return (
+    <Link href={href} className="group flex items-center gap-3 rounded-2xl border border-border p-4 transition-colors hover:bg-surface-2/50">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{ color: tone, background: `color-mix(in oklab, ${tone} 14%, transparent)` }}>
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium">{title}</span>
+        <span className="mt-0.5 block truncate text-xs text-muted">{detail}</span>
+      </span>
+      <ArrowRight size={16} className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
+    </Link>
+  );
+}
+
+/** XP des 7 derniers jours, avec la ligne d'objectif quotidien. */
+function WeekChart({ activity, now }: { activity: Record<string, number>; now: number }) {
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const t = now - (6 - i) * DAY;
+    return { key: dayKey(t), label: new Date(t).toLocaleDateString("fr-FR", { weekday: "narrow" }), xp: activity[dayKey(t)] ?? 0, today: i === 6 };
+  });
+  const max = Math.max(DAILY_GOAL * 1.5, ...days.map((d) => d.xp));
+  const goalPct = (DAILY_GOAL / max) * 100;
+  return (
+    <div className="rounded-2xl border border-border p-4">
+      <div className="relative flex h-28 items-end gap-2">
+        <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-border" style={{ bottom: `${goalPct}%` }}>
+          <span className="absolute -top-4 right-0 text-[10px] text-muted">objectif {DAILY_GOAL}</span>
+        </div>
+        {days.map((d) => (
+          <div key={d.key} className="flex h-full flex-1 flex-col justify-end" title={`${d.xp} XP`}>
+            <div
+              className={`w-full rounded-md transition-all duration-700 ${d.xp >= DAILY_GOAL ? "bg-accent" : d.xp > 0 ? "bg-[color-mix(in_oklab,var(--accent)_45%,var(--surface-2))]" : "bg-surface-2"}`}
+              style={{ height: `${Math.max(4, (d.xp / max) * 100)}%` }}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 flex gap-2">
+        {days.map((d) => (
+          <span key={d.key} className={`flex-1 text-center text-[11px] uppercase ${d.today ? "font-semibold text-text" : "text-muted"}`}>
+            {d.label}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Stat({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="rounded-2xl bg-surface-2/60 px-3 py-3">
+      <p className="text-xl font-semibold tabular-nums tracking-tight">{value}</p>
+      <p className="mt-0.5 text-[11px] leading-tight text-muted">{label}</p>
+    </div>
+  );
+}
+
+function SectionHead({ title, href, action }: { title: string; href?: string; action?: string }) {
+  return (
+    <div className="mb-3 flex items-baseline justify-between gap-3">
+      <h2 className="text-sm font-semibold">{title}</h2>
+      {href && (
+        <Link href={href} className="text-xs text-muted hover:text-text">
+          {action}
+        </Link>
+      )}
     </div>
   );
 }

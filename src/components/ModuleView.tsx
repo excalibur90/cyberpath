@@ -1,5 +1,6 @@
 "use client";
 
+import { BookOpen, Check, Dumbbell, MessageCircleQuestion, Repeat, Trophy, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChatPanel, type TutorMode } from "@/components/ChatPanel";
@@ -8,21 +9,22 @@ import { LessonView } from "@/components/LessonView";
 import { useProgress } from "@/components/ProgressProvider";
 import { QuizView } from "@/components/QuizView";
 import { useBank } from "@/components/useBank";
-import { ConceptChip, LevelBadge, ProgressBar, StatusBadge, btn } from "@/components/ui";
+import { LevelBadge, StatusBadge, btn } from "@/components/ui";
+import { Ring, trackVars } from "@/components/visual";
 import { findModule } from "@/data/tracks";
 import { labsForModule } from "@/data/labs";
 import { CATEGORY_LABEL } from "@/data/veille";
 import { XP, conceptKey, moduleMastery, newCardState, recommendFor } from "@/lib/learning";
-import type { VeilleFeed, VeilleItem } from "@/lib/types";
+import type { Progress, VeilleFeed, VeilleItem } from "@/lib/types";
 
 const KIND_LABEL = { cours: "Cours", lab: "Lab", doc: "Documentation", video: "Vidéo" };
 
-const STEPS = [
-  { label: "Découvrir", hint: "Lire la leçon" },
-  { label: "Comprendre", hint: "Échanger avec le tuteur" },
-  { label: "Pratiquer", hint: "Faire l'exercice" },
-  { label: "Valider", hint: "Réussir le quiz" },
-  { label: "Réviser", hint: "Ancrer dans la durée" },
+const STEPS: { label: string; hint: string; icon: LucideIcon }[] = [
+  { label: "Découvrir", hint: "Lire la leçon", icon: BookOpen },
+  { label: "Comprendre", hint: "Expliquer chaque notion avec ses mots", icon: MessageCircleQuestion },
+  { label: "Pratiquer", hint: "Faire l'exercice et le lab", icon: Dumbbell },
+  { label: "Valider", hint: "Réussir le quiz à 80 %", icon: Trophy },
+  { label: "Réviser", hint: "Ancrer dans la durée", icon: Repeat },
 ];
 
 export function ModuleView({
@@ -62,9 +64,10 @@ export function ModuleView({
   const moduleLabs = labsForModule(moduleId);
   const cardsInDeck = moduleCards.filter((c) => progress.cards[c.id]);
 
+  const explained = new Set(mp?.explained ?? []);
   const done = [
     Boolean(mp?.lessonRead),
-    (mp?.tutorTurns ?? 0) > 0,
+    (mp?.tutorTurns ?? 0) > 0 || module.concepts.every((c) => explained.has(c)),
     Boolean(mp?.practiceDone),
     mp?.status === "valide",
     cardsInDeck.some((c) => (progress.cards[c.id]?.reviews ?? 0) > 0),
@@ -104,6 +107,19 @@ export function ModuleView({
     stepsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  // Technique de Feynman : l'apprenant coche les notions qu'il sait expliquer sans regarder la leçon.
+  function toggleExplained(concept: string) {
+    const has = explained.has(concept);
+    const nextList = has ? [...explained].filter((c) => c !== concept) : [...explained, concept];
+    const completes = !has && !done[1] && module.concepts.every((c) => nextList.includes(c));
+    const apply = (p: Progress): Progress => ({
+      ...p,
+      modules: { ...p.modules, [moduleId]: { ...(p.modules[moduleId] ?? { status: "en_cours", attempts: 0 }), explained: nextList } },
+    });
+    if (completes) award(XP.practice, "notions expliquées", apply);
+    else update(apply);
+  }
+
   function startExpress() {
     setValidateMode("express");
     goTo(3);
@@ -117,18 +133,34 @@ export function ModuleView({
         <Link href={`/parcours/${track.id}`} className="hover:text-text">{track.title}</Link>
       </nav>
 
-      <header className="mb-10">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <LevelBadge level={module.level} />
-          <span className="text-xs text-muted">≈ {module.hours} h</span>
-          <StatusBadge progress={mp} />
-        </div>
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight">{module.title}</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{module.summary}</p>
-        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
-          <div className="w-44">
-            <ProgressBar value={mastery ?? 0} label="Maîtrise" />
+      <header
+        style={trackVars(track.id)}
+        className="mb-8 rounded-3xl border border-[color-mix(in_oklab,var(--tc)_25%,var(--border))] bg-[linear-gradient(135deg,color-mix(in_oklab,var(--tc)_11%,var(--bg)),var(--bg)_65%)] p-6 sm:p-8"
+      >
+        <div className="flex items-start justify-between gap-5">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="text-xs font-medium text-[var(--tc)]">
+                Module {index + 1}/{track.modules.length}
+              </span>
+              <LevelBadge level={module.level} />
+              <span className="text-xs text-muted">≈ {module.hours} h</span>
+              <StatusBadge progress={mp} />
+            </div>
+            <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{module.title}</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{module.summary}</p>
           </div>
+          <div className="hidden shrink-0 sm:block">
+            <Ring value={(mastery ?? 0) / 100} size={76} stroke={6} color="var(--tc)">
+              <span className="leading-none">
+                <span className="block text-base font-semibold tabular-nums">{mastery ?? 0}%</span>
+                <span className="text-[10px] text-muted">maîtrise</span>
+              </span>
+            </Ring>
+          </div>
+        </div>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <span className="text-xs text-muted sm:hidden">Maîtrise {mastery ?? 0} %</span>
           {mp?.status !== "valide" && (
             <button onClick={startExpress} className={btn.secondary} title="8 questions difficiles : si tu réussis, le module est validé">
               Je maîtrise déjà
@@ -136,7 +168,7 @@ export function ModuleView({
           )}
         </div>
         {rec === "express" && (
-          <p className="mt-6 border-l-2 border-accent pl-3 text-sm text-muted">
+          <p className="mt-5 border-l-2 border-[var(--tc)] pl-3 text-sm text-muted">
             D&apos;après ton test de positionnement, ce module est sous ton niveau.{" "}
             <button onClick={startExpress} className="text-text underline underline-offset-4">
               Valide-le par un test express
@@ -146,23 +178,31 @@ export function ModuleView({
         )}
       </header>
 
-      {/* Les 5 étapes */}
-      <ol ref={stepsRef} className="no-scrollbar mb-8 flex scroll-mt-20 gap-6 overflow-x-auto border-b border-border" aria-label="Étapes du module">
-        {STEPS.map((s, i) => (
-          <li key={s.label} className="shrink-0">
-            <button
-              onClick={() => setStep(i)}
-              aria-current={current === i ? "step" : undefined}
-              title={s.hint}
-              className={`-mb-px flex items-center gap-2 border-b-2 pb-3 text-sm transition-colors ${
-                current === i ? "border-text font-medium text-text" : "border-transparent text-muted hover:text-text"
-              }`}
-            >
-              <span className={`text-xs tabular-nums ${done[i] ? "text-success" : "text-muted"}`}>{done[i] ? "✓" : i + 1}</span>
-              {s.label}
-            </button>
-          </li>
-        ))}
+      {/* Les 5 étapes, reliées comme un chemin */}
+      <ol ref={stepsRef} style={trackVars(track.id)} className="mb-10 grid scroll-mt-20 grid-cols-5 gap-1" aria-label="Étapes du module">
+        {STEPS.map((s, i) => {
+          const Icon = s.icon;
+          const active = current === i;
+          return (
+            <li key={s.label} className="relative">
+              {i > 0 && <span className={`absolute right-1/2 top-5 h-0.5 w-full -translate-y-1/2 ${done[i - 1] ? "bg-[var(--tc)]" : "bg-surface-2"}`} aria-hidden />}
+              <button onClick={() => setStep(i)} aria-current={active ? "step" : undefined} title={s.hint} className="relative flex w-full flex-col items-center gap-2 text-center">
+                <span
+                  className={`grid size-10 place-items-center rounded-full border-2 transition-all ${
+                    done[i]
+                      ? "border-[var(--tc)] bg-[var(--tc)] text-white dark:text-black"
+                      : active
+                        ? "border-[var(--tc)] bg-bg text-[var(--tc)] shadow-[0_0_0_4px_color-mix(in_oklab,var(--tc)_18%,transparent)]"
+                        : "border-border bg-bg text-muted"
+                  }`}
+                >
+                  {done[i] ? <Check size={18} strokeWidth={2.5} /> : <Icon size={17} />}
+                </span>
+                <span className={`text-[11px] sm:text-xs ${active ? "font-semibold text-text" : "text-muted"}`}>{s.label}</span>
+              </button>
+            </li>
+          );
+        })}
       </ol>
 
       <div>
@@ -181,24 +221,70 @@ export function ModuleView({
         </section>
 
         <section hidden={current !== 1}>
-          <p className="mb-3 text-xs text-muted">Ta maîtrise des notions · clique sur une notion pour la travailler</p>
-          <div className="mb-8 flex flex-wrap gap-2">
-            {module.concepts.map((c) => (
-              <button key={c} onClick={() => askTutor(`Explique-moi « ${c} » en partant de ce que je sais, puis vérifie que j'ai compris.`, "explain")}>
-                <ConceptChip label={c} mastery={progress.concepts[conceptKey(moduleId, c)]?.mastery} />
-              </button>
-            ))}
+          <div style={trackVars(track.id)} className="rounded-2xl border border-border p-5 sm:p-6">
+            <h2 className="font-medium">Explique chaque notion avec tes mots</h2>
+            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
+              Sans regarder la leçon, explique la notion à voix haute ou en deux ou trois phrases, comme à un collègue qui débute. Si tu bloques,
+              c&apos;est exactement là qu&apos;il faut relire. Coche seulement quand l&apos;explication sort sans hésiter.
+            </p>
+            <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+              {module.concepts.map((c) => {
+                const ok = explained.has(c);
+                const m = progress.concepts[conceptKey(moduleId, c)]?.mastery;
+                return (
+                  <li key={c}>
+                    <div
+                      className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors ${
+                        ok ? "border-[var(--tc)] bg-[color-mix(in_oklab,var(--tc)_8%,transparent)]" : "border-border"
+                      }`}
+                    >
+                      <button
+                        onClick={() => toggleExplained(c)}
+                        aria-pressed={ok}
+                        aria-label={ok ? `Décocher « ${c} »` : `Je sais expliquer « ${c} »`}
+                        className={`grid size-6 shrink-0 place-items-center rounded-md border-2 ${
+                          ok ? "border-[var(--tc)] bg-[var(--tc)] text-white dark:text-black" : "border-border hover:border-muted"
+                        }`}
+                      >
+                        {ok && <Check size={14} strokeWidth={3} />}
+                      </button>
+                      <span className="min-w-0 flex-1 text-sm leading-snug">{c}</span>
+                      {m !== undefined && (
+                        <span className="shrink-0 text-xs tabular-nums text-muted" title="Maîtrise mesurée par les quiz">
+                          {m}
+                        </span>
+                      )}
+                      <button
+                        onClick={() => askTutor(`Explique-moi « ${c} » en partant de ce que je sais, puis vérifie que j'ai compris.`, "explain")}
+                        className="shrink-0 text-xs text-muted hover:text-text"
+                        title="Demander au tuteur"
+                      >
+                        Tuteur
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-4 text-xs text-muted">
+              {explained.size}/{module.concepts.length} notions expliquées
+            </p>
           </div>
-          <ChatPanel
-            kind="tutor"
-            moduleId={moduleId}
-            injected={injected}
-            suggestions={[
-              `Explique-moi « ${module.concepts[0]} » à partir de zéro`,
-              `Quelle est la différence entre ${module.concepts[1]} et ${module.concepts[2]} ?`,
-              "Donne-moi un exercice pratique sur ce module",
-            ]}
-          />
+
+          <div className="mt-10">
+            <h2 className="text-sm font-medium">Tuteur IA</h2>
+            <p className="mb-4 mt-1 text-xs text-muted">Facultatif : pour une explication sur mesure, un exercice ou une simulation d&apos;entretien.</p>
+            <ChatPanel
+              kind="tutor"
+              moduleId={moduleId}
+              injected={injected}
+              suggestions={[
+                `Explique-moi « ${module.concepts[0]} » à partir de zéro`,
+                `Quelle est la différence entre ${module.concepts[1]} et ${module.concepts[2]} ?`,
+                "Donne-moi un exercice pratique sur ce module",
+              ]}
+            />
+          </div>
           <NextStep label={STEPS[2].label} onClick={() => goTo(2)} />
         </section>
 

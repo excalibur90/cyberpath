@@ -20,10 +20,21 @@
   --warning-soft: #fffbeb;
   --danger: #b91c1c;
   --danger-soft: #fef2f2;
+  /* Une couleur par parcours, pour se repérer d'un coup d'œil. */
+  --t-fondamentaux: #4f46e5;
+  --t-soc: #059669;
+  --t-grc: #d97706;
+  --t-cloud: #0284c7;
+  --streak: #ea580c;
 }
 
 /* Thème sombre : choisi explicitement, ou suivi du système si aucun choix n'a été fait. */
 :root[data-theme="dark"] {
+  --t-fondamentaux: #818cf8;
+  --t-soc: #34d399;
+  --t-grc: #fbbf24;
+  --t-cloud: #38bdf8;
+  --streak: #fb923c;
   --bg: #0a0a0a;
   --surface: #0a0a0a;
   --surface-2: #18181b;
@@ -43,6 +54,11 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    --t-fondamentaux: #818cf8;
+    --t-soc: #34d399;
+    --t-grc: #fbbf24;
+    --t-cloud: #38bdf8;
+    --streak: #fb923c;
     --bg: #0a0a0a;
     --surface: #0a0a0a;
     --surface-2: #18181b;
