@@ -145,6 +145,8 @@ Tout reste sur ton ordinateur, dans le dossier `data/` (ignoré par git) : progr
 | Moteur pédagogique (maîtrise, révision espacée, plan) | `src/lib/learning.ts` |
 | Modèles et coûts de l'IA | `src/lib/pricing.ts`, `src/lib/ai/prompts.ts` |
 
-Dans `src/data/content`, les identifiants des questions et des cartes dépendent de leur position : on ajoute toujours à la fin d'une liste, pour ne pas perdre l'historique de révision.
+Dans `src/data/content`, les identifiants des questions et des cartes dépendent de leur position : on ajoute toujours à la fin d'une liste, pour ne pas perdre l'historique de révision. On peut en revanche réécrire le texte des options d'un QCM sans rien perdre.
+
+Les quatre options d'un QCM doivent avoir une longueur et une forme comparables, avec des erreurs fréquentes comme distracteurs : la bonne réponse ne doit pas se deviner parce qu'elle est la plus longue ou la plus nuancée. `npm run check:qcm` le vérifie sur toute la banque, le test de positionnement et les labs.
 
 Les prix des certifications changent souvent : vérifie-les sur les sites officiels et mets à jour `PRICES_CHECKED_ON`.

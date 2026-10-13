@@ -92,6 +92,7 @@ Contenu attendu :
    - Chacune a exactement 4 options et une seule bonne réponse (« answerIndex » de 0 à 3, position variée).
    - Au moins la moitié sont des mises en situation (« Tu observes ceci… que fais-tu ? », extrait de log, configuration, cas d'entreprise).
    - Les mauvaises options sont plausibles et correspondent à des erreurs fréquentes.
+   - Les 4 options ont une longueur et une forme comparables : la bonne réponse ne doit se reconnaître ni à sa longueur, ni à sa précision, ni à ses nuances. Aucune option absurde.
    - « explanation » explique pourquoi la bonne réponse est juste ET pourquoi les autres sont fausses (3 phrases au plus).
    - Couvre toutes les notions clés.
 2. « open » : 3 questions ouvertes qui demandent d'expliquer ou d'appliquer une notion en quelques phrases, chacune avec 3 à 5 « expectedPoints ».

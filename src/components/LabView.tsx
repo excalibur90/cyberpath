@@ -7,6 +7,7 @@ import { LevelBadge, btn } from "@/components/ui";
 import { getLab } from "@/data/labs";
 import { findModule } from "@/data/tracks";
 import { checkAnswer, generateSubnetLab, type LabAnswer } from "@/lib/labs";
+import { seededOrder } from "@/lib/learning";
 import type { Lab, LabTask } from "@/lib/types";
 
 interface TaskState {
@@ -28,6 +29,8 @@ export function LabView({ labId }: { labId: string }) {
   const [lab, setLab] = useState<Lab | null>(base.generated ? null : base);
   const [states, setStates] = useState<TaskState[]>(base.tasks.map(blank));
   const [saved, setSaved] = useState(false);
+  // Change l'ordre des options à chaque nouvelle tentative.
+  const [round, setRound] = useState(0);
 
   function newSeries() {
     const g = generateSubnetLab(base, Math.random);
@@ -106,6 +109,7 @@ export function LabView({ labId }: { labId: string }) {
           <TaskItem
             key={`${lab.artifact.content}-${t.id}`}
             n={i + 1}
+            seed={`${lab.id}:${round}`}
             task={t}
             state={states[i]}
             onChange={(value) => patch(i, { value, status: states[i].status === "wrong" ? "idle" : states[i].status })}
@@ -130,6 +134,7 @@ export function LabView({ labId }: { labId: string }) {
                 onClick={() => {
                   setStates(lab.tasks.map(blank));
                   setSaved(false);
+                  setRound((r) => r + 1);
                 }}
                 className={btn.primary}
               >
@@ -149,6 +154,7 @@ export function LabView({ labId }: { labId: string }) {
 
 function TaskItem({
   n,
+  seed,
   task,
   state,
   onChange,
@@ -157,6 +163,7 @@ function TaskItem({
   onReveal,
 }: {
   n: number;
+  seed: string;
   task: LabTask;
   state: TaskState;
   onChange: (v: LabAnswer) => void;
@@ -167,6 +174,9 @@ function TaskItem({
   const locked = state.status === "right" || state.status === "revealed";
   const empty =
     task.type === "multi" ? (state.value as number[]).length === 0 : task.type === "choice" ? state.value === -1 : String(state.value).trim() === "";
+  // Options affichées dans un ordre mélangé (sauf un simple Oui/Non) : la bonne réponse, rédigée en premier, ne l'est plus à l'écran.
+  const count = task.options?.length ?? 0;
+  const order = count > 2 ? seededOrder(`${seed}:${task.id}`, count) : Array.from({ length: count }, (_, i) => i);
 
   return (
     <li className="py-6">
@@ -190,7 +200,8 @@ function TaskItem({
           />
         ) : (
           <div className="flex flex-col gap-2">
-            {task.options!.map((opt, j) => {
+            {order.map((j) => {
+              const opt = task.options![j];
               const selected = task.type === "multi" ? (state.value as number[]).includes(j) : state.value === j;
               const correct = state.status === "revealed" && task.answers.map(Number).includes(j);
               return (

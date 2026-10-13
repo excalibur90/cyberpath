@@ -155,6 +155,21 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 /**
+ * Ordre mélangé déterministe (même graine, même ordre) : utilisable pendant le rendu,
+ * sans écart entre le serveur et le navigateur.
+ */
+export function seededOrder(seed: string, n: number): number[] {
+  let h = [...seed].reduce((acc, c) => (acc * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const random = () => ((h = (h * 1103515245 + 12345) >>> 0) % 1000) / 1000;
+  const order = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+/**
  * Choisit les questions d'un quiz : priorité aux notions faibles, aux questions jamais vues,
  * et à une difficulté proche du niveau de l'apprenant. Le test express ne garde que les questions difficiles.
  * À appeler dans un gestionnaire d'événement (tirage aléatoire).

@@ -7,7 +7,7 @@ import { LearnHeader } from "@/components/LearnTabs";
 import { LevelBadge, ProgressBar, btn, card } from "@/components/ui";
 import { diagnosticQuestions as rawQuestions, type DiagnosticQuestion } from "@/data/diagnostic";
 import { tracks } from "@/data/tracks";
-import { DIAG_PER_TRACK, XP, levelFromTheta, nextTheta, pickDiagnosticQuestion, recommendFor } from "@/lib/learning";
+import { DIAG_PER_TRACK, XP, levelFromTheta, nextTheta, pickDiagnosticQuestion, recommendFor, seededOrder } from "@/lib/learning";
 import { LEVEL_LABEL, type Level, type Progress } from "@/lib/types";
 
 /**
@@ -15,13 +15,7 @@ import { LEVEL_LABEL, type Level, type Progress } from "@/lib/types";
  * la bonne réponse ne tombe pas toujours au même endroit, et le rendu reste stable.
  */
 function shuffleOptions(q: DiagnosticQuestion): DiagnosticQuestion {
-  let seed = [...q.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-  const random = () => ((seed = (seed * 1103515245 + 12345) >>> 0) % 1000) / 1000;
-  const order = q.options.map((_, i) => i);
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
+  const order = seededOrder(q.id, q.options.length);
   return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) };
 }
 
