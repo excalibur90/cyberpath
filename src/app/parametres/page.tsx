@@ -6,6 +6,7 @@ import { useProgress } from "@/components/ProgressProvider";
 import { PageHeader, btn } from "@/components/ui";
 import { MODEL_LABEL, PRESETS, TASK_FREQUENCY, TASK_LABEL, USAGE_LABEL, estimateCost, formatUsd } from "@/lib/pricing";
 import type { AITask, Preset, Progress, Settings, UsageSummary, UsageTask } from "@/lib/types";
+import { PageSkeleton } from "@/components/Skeleton";
 
 const field = "mt-1.5 w-full rounded-md border border-border bg-bg px-3 py-2 text-sm text-text outline-none focus:border-text";
 const TASKS: AITask[] = ["tutor", "grade", "advisor", "bank"];
@@ -43,7 +44,7 @@ export default function SettingsPage() {
     loadStatus();
   }, [loadStatus]);
 
-  if (!settings) return <p className="text-sm text-muted">Chargement…</p>;
+  if (!settings) return <PageSkeleton />;
   const set = (patch: Partial<Settings>) => setDraft({ ...settings, ...patch });
   const dirty = draft !== null && JSON.stringify(draft) !== JSON.stringify(saved);
 

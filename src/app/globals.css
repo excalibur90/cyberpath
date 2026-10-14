@@ -5,6 +5,7 @@
  * (réservée à la progression et aux liens) et des couleurs d'état discrètes.
  */
 :root {
+  color-scheme: light;
   --bg: #ffffff;
   --surface: #ffffff;
   --surface-2: #f4f4f5;
@@ -31,6 +32,7 @@
 
 /* Thème sombre : choisi explicitement, ou suivi du système si aucun choix n'a été fait. */
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --t-fondamentaux: #818cf8;
   --t-soc: #34d399;
   --t-grc: #fbbf24;
@@ -56,6 +58,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --t-fondamentaux: #818cf8;
     --t-soc: #34d399;
     --t-grc: #fbbf24;
@@ -103,6 +106,12 @@
 body {
   background: var(--bg);
   color: var(--text);
+}
+
+/* Barres de défilement fines, aux couleurs du thème. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--muted) 45%, transparent) transparent;
 }
 
 ::selection {
@@ -337,6 +346,17 @@ body {
 }
 .md tbody tr:last-child td {
   border-bottom: 0;
+}
+.md tbody tr:nth-child(even) td {
+  background: color-mix(in oklab, var(--surface-2) 45%, transparent);
+}
+/* À partir de 6 colonnes, on resserre pour éviter le défilement horizontal. */
+.md table:has(th:nth-child(6)) {
+  font-size: 0.84em;
+}
+.md table:has(th:nth-child(6)) th,
+.md table:has(th:nth-child(6)) td {
+  padding: 0.5em 0.7em;
 }
 
 /*

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LabView } from "@/components/LabView";
 import { getLab, labs } from "@/data/labs";
+import { PageSkeleton } from "@/components/Skeleton";
 
 type Props = PageProps<"/labs/[id]">;
 
@@ -11,7 +12,7 @@ export function generateStaticParams() {
 
 export default function LabPage({ params }: Props) {
   return (
-    <Suspense fallback={<p className="text-sm text-muted">Chargement…</p>}>
+    <Suspense fallback={<PageSkeleton />}>
       <Content params={params} />
     </Suspense>
   );

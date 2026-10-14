@@ -10,6 +10,7 @@ import { Bar, Ring, TrackIcon, trackVars } from "@/components/visual";
 import { findModule, tracks } from "@/data/tracks";
 import { dueCardIds, newCardState } from "@/lib/learning";
 import type { Flashcard } from "@/lib/types";
+import { PageSkeleton } from "@/components/Skeleton";
 
 const SESSION_SIZE = 20;
 const BOX_LABEL = ["Nouvelles", "1 j", "3 j", "1 sem.", "2 sem.", "1 mois", "3 mois"];
@@ -26,7 +27,7 @@ export default function RevisionPage() {
       .catch(() => setCards({}));
   }, []);
 
-  if (!loaded || !cards) return <p className="text-sm text-muted">Chargement…</p>;
+  if (!loaded || !cards) return <PageSkeleton />;
 
   const byId = new Map<string, DeckCard>();
   for (const [moduleId, list] of Object.entries(cards)) {

@@ -10,6 +10,7 @@ import { allModules, tracks } from "@/data/tracks";
 import { DAILY_GOAL, DAY, buildPlan, countValidated, dayKey, dueCardIds, streak, trackCompletion } from "@/lib/learning";
 import { featuredExam } from "@/lib/readiness";
 import type { Module, ModuleProgress, Track, VeilleFeed } from "@/lib/types";
+import { PageSkeleton } from "@/components/Skeleton";
 
 const link = "text-text underline decoration-border underline-offset-4 hover:decoration-text";
 const STEP_NAMES = ["Découvrir", "Comprendre", "Pratiquer", "Valider"];
@@ -38,7 +39,7 @@ export default function TodayPage() {
       .catch(() => {});
   }, []);
 
-  if (!loaded) return <p className="text-sm text-muted">Chargement…</p>;
+  if (!loaded) return <PageSkeleton />;
 
   const now = loadedAt;
   const days = streak(progress.activity, now);
@@ -294,10 +295,19 @@ function WeekChart({ activity, now }: { activity: Record<string, number>; now: n
   const goalPct = (DAILY_GOAL / max) * 100;
   return (
     <div className="rounded-2xl border border-border p-4">
+      <div className="mb-3 flex items-center justify-between gap-3 text-[11px] text-muted">
+        <span>XP gagnés par jour</span>
+        <span className="flex items-center gap-1.5">
+          <span className="w-4 border-t border-dashed border-[color-mix(in_oklab,var(--text)_45%,transparent)]" aria-hidden />
+          objectif {DAILY_GOAL} XP
+        </span>
+      </div>
       <div className="relative flex h-28 items-end gap-2">
-        <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-border" style={{ bottom: `${goalPct}%` }}>
-          <span className="absolute -top-4 right-0 text-[10px] text-muted">objectif {DAILY_GOAL}</span>
-        </div>
+        <div
+          className="pointer-events-none absolute inset-x-0 z-10 border-t border-dashed border-[color-mix(in_oklab,var(--text)_45%,transparent)]"
+          style={{ bottom: `${goalPct}%` }}
+          aria-hidden
+        />
         {days.map((d) => (
           <div key={d.key} className="flex h-full flex-1 flex-col justify-end" title={`${d.xp} XP`}>
             <div

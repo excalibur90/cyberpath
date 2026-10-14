@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ExamView } from "@/components/ExamView";
 import { exams, getExam } from "@/data/exams";
+import { PageSkeleton } from "@/components/Skeleton";
 
 type Props = PageProps<"/certifications/[id]/examen">;
 
@@ -11,7 +12,7 @@ export function generateStaticParams() {
 
 export default function ExamPage({ params }: Props) {
   return (
-    <Suspense fallback={<p className="text-sm text-muted">Chargement…</p>}>
+    <Suspense fallback={<PageSkeleton />}>
       <Content params={params} />
     </Suspense>
   );

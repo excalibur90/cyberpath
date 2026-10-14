@@ -6,13 +6,14 @@ import { LearnHeader } from "@/components/LearnTabs";
 import { Stat, btn } from "@/components/ui";
 import { certifications } from "@/data/certifications";
 import { DAY, buildPlan } from "@/lib/learning";
+import { PageSkeleton } from "@/components/Skeleton";
 
 const fmt = (t: number) => new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 const link = "text-text underline decoration-border underline-offset-4 hover:decoration-text";
 
 export default function PlanPage() {
   const { progress, loaded, loadedAt, update } = useProgress();
-  if (!loaded) return <p className="text-sm text-muted">Chargement…</p>;
+  if (!loaded) return <PageSkeleton />;
 
   if (!progress.profile) {
     return (

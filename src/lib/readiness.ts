@@ -76,7 +76,7 @@ export const READINESS_LABEL: Record<ReadinessStatus, { label: string; advice: s
   pret: { label: "Prêt", advice: "Ton niveau et tes examens blancs sont au rendez-vous : tu peux réserver l'examen.", tone: "var(--success)" },
   presque: { label: "Presque prêt", advice: "Ta maîtrise atteint le seuil : confirme-le avec un examen blanc complet réussi.", tone: "var(--accent)" },
   "en-route": { label: "En bonne voie", advice: "Renforce d'abord les domaines les plus faibles, puis passe un examen blanc.", tone: "var(--warning)" },
-  debut: { label: "À construire", advice: "Commence par les modules indiqués pour chaque domaine.", tone: "var(--muted)" },
+  debut: { label: "À construire", advice: "Commence par les modules indiqués pour chaque domaine.", tone: "var(--text)" },
 };
 
 /**

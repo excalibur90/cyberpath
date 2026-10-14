@@ -8,6 +8,7 @@ import { Rating, SectionTitle, btn } from "@/components/ui";
 import { PRICES_CHECKED_ON, certifications, comparisons, flagships } from "@/data/certifications";
 import { getTrack, tracks } from "@/data/tracks";
 import { CERT_LEVEL_LABEL, EXAM_FORMAT_LABEL } from "@/lib/types";
+import { PageSkeleton } from "@/components/Skeleton";
 
 export function generateStaticParams() {
   return certifications.map((c) => ({ id: c.id }));
@@ -17,7 +18,7 @@ type Props = PageProps<"/certifications/[id]">;
 
 export default function CertificationPage({ params }: Props) {
   return (
-    <Suspense fallback={<p className="text-sm text-muted">Chargement…</p>}>
+    <Suspense fallback={<PageSkeleton />}>
       <Content params={params} />
     </Suspense>
   );

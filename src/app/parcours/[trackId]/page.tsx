@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { TrackView } from "@/components/TrackView";
 import { getTrack, tracks } from "@/data/tracks";
+import { PageSkeleton } from "@/components/Skeleton";
 
 type Props = PageProps<"/parcours/[trackId]">;
 
@@ -11,7 +12,7 @@ export function generateStaticParams() {
 
 export default function TrackPage({ params }: Props) {
   return (
-    <Suspense fallback={<p className="text-sm text-muted">Chargement…</p>}>
+    <Suspense fallback={<PageSkeleton />}>
       <Content params={params} />
     </Suspense>
   );

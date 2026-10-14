@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ModuleView } from "@/components/ModuleView";
 import { allModules, getTrack } from "@/data/tracks";
 import { getStaticLesson } from "@/lib/content";
+import { PageSkeleton } from "@/components/Skeleton";
 
 type Props = PageProps<"/parcours/[trackId]/[moduleId]">;
 
@@ -13,7 +14,7 @@ export function generateStaticParams() {
 // Les paramètres d'URL sont lus sous un Suspense pour que la navigation reste instantanée.
 export default function ModulePage({ params, searchParams }: Props) {
   return (
-    <Suspense fallback={<p className="text-sm text-muted">Chargement…</p>}>
+    <Suspense fallback={<PageSkeleton />}>
       <Content params={params} searchParams={searchParams} />
     </Suspense>
   );
