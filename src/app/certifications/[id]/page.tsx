@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ExamLink } from "@/components/ExamLink";
 import { GoalButton } from "@/components/GoalButton";
+import { Readiness } from "@/components/Readiness";
 import { Rating, SectionTitle, btn } from "@/components/ui";
 import { PRICES_CHECKED_ON, certifications, comparisons, flagships } from "@/data/certifications";
 import { getTrack, tracks } from "@/data/tracks";
@@ -68,6 +69,8 @@ async function Content({ params }: Pick<Props, "params">) {
       )}
 
       {c.status && <p className="mb-10 border-l-2 border-warning pl-3 text-sm text-muted">{c.status}</p>}
+
+      <Readiness certId={c.id} />
 
       <section className="mb-14 grid gap-10 sm:grid-cols-2">
         <div>

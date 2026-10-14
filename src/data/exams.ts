@@ -132,6 +132,22 @@ export const exams: ExamDef[] = [
       { name: "Sécurité des charges et opérations", weight: 30, modules: ["cl-conteneurs", "cl-detection"] },
     ],
   },
+  {
+    certId: "csslp",
+    officialQuestions: 125,
+    officialMinutes: 180,
+    passPercent: 70,
+    domains: [
+      { name: "Concepts du logiciel sécurisé", weight: 10, modules: ["as-ssdlc", "fd-crypto", "fd-iam"] },
+      { name: "Gestion du cycle de vie sécurisé", weight: 14, modules: ["as-ssdlc", "grc-gouvernance"] },
+      { name: "Exigences de sécurité", weight: 14, modules: ["as-ssdlc", "grc-reglementation"] },
+      { name: "Architecture et conception", weight: 15, modules: ["as-menaces", "as-api"] },
+      { name: "Implémentation sécurisée", weight: 14, modules: ["as-code", "fd-web"] },
+      { name: "Tests de sécurité", weight: 14, modules: ["as-tests"] },
+      { name: "Déploiement, exploitation et maintenance", weight: 11, modules: ["as-supply", "cl-conteneurs", "fd-veille"] },
+      { name: "Chaîne d'approvisionnement logicielle", weight: 8, modules: ["as-supply", "grc-tiers"] },
+    ],
+  },
 ];
 
 export const getExam = (certId: string) => exams.find((e) => e.certId === certId);

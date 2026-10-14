@@ -4,9 +4,11 @@ import { ArrowRight, Check, Flame, ShieldAlert, SquareStack, Target, Zap } from 
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useProgress } from "@/components/ProgressProvider";
+import { ReadinessCard } from "@/components/Readiness";
 import { Bar, Ring, TrackIcon, trackColor, trackVars } from "@/components/visual";
 import { allModules, tracks } from "@/data/tracks";
 import { DAILY_GOAL, DAY, buildPlan, countValidated, dayKey, dueCardIds, streak, trackCompletion } from "@/lib/learning";
+import { featuredExam } from "@/lib/readiness";
 import type { Module, ModuleProgress, Track, VeilleFeed } from "@/lib/types";
 
 const link = "text-text underline decoration-border underline-offset-4 hover:decoration-text";
@@ -42,6 +44,7 @@ export default function TodayPage() {
   const days = streak(progress.activity, now);
   const todayXp = progress.activity[dayKey(now)] ?? 0;
   const due = dueCardIds(progress, now);
+  const featured = featuredExam(progress);
   const plan = buildPlan(progress);
   const current = allModules
     .map((e) => ({ ...e, p: progress.modules[e.module.id] }))
@@ -124,6 +127,8 @@ export default function TodayPage() {
           )}
         </section>
       )}
+
+      {loaded && featured && <ReadinessCard certId={featured.certId} />}
 
       <section className="grid gap-8 md:grid-cols-[1.2fr_1fr]">
         <div>
