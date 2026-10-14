@@ -1,0 +1,71 @@
+import type { ModuleContent } from "./types";
+
+/** Parcours GRC : QCM complémentaires, questions ouvertes et cartes, alignés sur les leçons. */
+export const grc: Record<string, ModuleContent> = {
+  "grc-gouvernance": {
+    questions: [
+      ["Gouvernance vs management", 1, "Laquelle de ces décisions relève de la gouvernance plutôt que du management ?",
+        ["Fixer le niveau de risque acceptable pour l'entreprise", "Choisir l'outil de supervision utilisé par le SOC", "Planifier les correctifs du mois sur les serveurs", "Rédiger la procédure de création des comptes"],
+        "La gouvernance fixe les objectifs et l'appétence au risque ; le management décide comment les atteindre (outils, procédures, planning)."],
+      ["RSSI, DPO, propriétaire de risque", 1, "Qui doit accepter formellement le risque résiduel lié à une application de facturation ?",
+        ["Le directeur métier propriétaire de ce risque", "Le RSSI, qui connaît le mieux la sécurité", "L'administrateur système de l'application", "L'auditeur interne qui a relevé le risque"],
+        "Le propriétaire du risque est celui qui en supporte les conséquences : souvent un directeur métier. Le RSSI éclaire la décision, l'auditeur la vérifie, l'administrateur l'applique."],
+      ["Lois, normes et référentiels", 1, "Quelle est la différence entre un règlement et une directive européenne ?",
+        ["Le règlement s'applique directement ; la directive doit être transposée", "La directive s'applique directement ; le règlement doit être transposé", "Le règlement est facultatif ; la directive est obligatoire", "Aucune : les deux termes désignent le même type de texte"],
+        "RGPD et DORA sont des règlements, applicables tels quels dans toute l'UE. NIS 2 est une directive : chaque État la transpose dans son droit national, avec ses propres précisions."],
+      ["PSSI et politiques thématiques", 2, "Laquelle de ces règles est la mieux rédigée pour une politique thématique ?",
+        ["Mots de passe de 12 caractères minimum, MFA pour l'accès distant", "Les mots de passe doivent être suffisamment robustes", "Chaque utilisateur choisit un mot de passe qu'il juge sûr", "La sécurité des mots de passe est l'affaire de tous"],
+        "Une règle doit être applicable et vérifiable : un auditeur peut contrôler une longueur minimale et la présence du MFA, pas une « robustesse suffisante »."],
+      ["Pyramide documentaire", 2, "Dans la pyramide documentaire, où se trouvent les preuves qu'une règle est réellement appliquée ?",
+        ["Dans les enregistrements : tickets, journaux, comptes rendus", "Dans la PSSI signée par la direction générale", "Dans les politiques thématiques validées par le RSSI", "Dans les procédures rédigées par les responsables"],
+        "Les documents du haut disent ce qui doit être fait ; seuls les enregistrements prouvent que c'est fait. C'est d'abord eux qu'un auditeur demande."],
+      ["RSSI, DPO, propriétaire de risque", 2, "Pourquoi recommande-t-on de rattacher le RSSI à la direction générale plutôt qu'au DSI ?",
+        ["Pour qu'il puisse signaler un risque sans conflit d'intérêts", "Pour qu'il dispose d'un budget informatique plus élevé", "Parce que la loi interdit au DSI de diriger la sécurité", "Pour qu'il puisse administrer lui-même les serveurs"],
+        "Le DSI est jugé sur la disponibilité, les coûts et les délais, que la sécurité peut freiner. Rattaché à la direction, le RSSI peut remonter un risque même s'il gêne la DSI. Aucune loi n'impose ce rattachement : c'est une bonne pratique."],
+      ["Gouvernance vs management", 2, "Quelle fonction le NIST Cybersecurity Framework 2.0 a-t-il ajoutée en 2024 ?",
+        ["Govern (gouverner)", "Recover (restaurer)", "Monitor (surveiller)", "Comply (se conformer)"],
+        "Le CSF 2.0 place Govern au-dessus des cinq fonctions historiques (Identify, Protect, Detect, Respond, Recover) : stratégie, rôles, politiques et gestion du risque fournisseurs."],
+      ["Lois, normes et référentiels", 3, "Une entreprise soumise à NIS 2 veut structurer sa mise en conformité. Quelle approche est la plus solide ?",
+        ["S'appuyer sur ISO 27001, puis relier ses mesures aux exigences", "Attendre un contrôle de l'autorité pour savoir quoi corriger", "Appliquer seulement le guide d'hygiène, sans gouvernance", "Acheter un outil certifié NIS 2, qui rend l'entreprise conforme"],
+        "NIS 2 fixe des obligations (gestion des risques, incidents, continuité, fournisseurs, responsabilité de la direction). Un SMSI ISO 27001 apporte la méthode et les preuves ; on relie ensuite chaque exigence à ses mesures. Aucun outil ne « rend conforme »."],
+      ["Appétence au risque", 3, "La direction a fixé : « aucune indisponibilité du paiement en ligne au-delà de 2 h par mois ». De quoi s'agit-il ?",
+        ["D'une tolérance, qui traduit l'appétence en seuil mesurable", "D'une capacité de risque, le maximum avant la faillite", "D'un objectif de disponibilité fixé par le fournisseur cloud", "D'une mesure technique de l'annexe A d'ISO 27001"],
+        "L'appétence est une orientation générale ; la tolérance la traduit en seuils mesurables qui guident les décisions et les indicateurs. La capacité est le maximum absorbable sans mettre l'organisation en péril."],
+    ],
+    open: [
+      {
+        question: "Décris les grandes parties d'une PSSI pour une PME de 200 personnes, et la façon dont elle est validée et maintenue.",
+        expectedPoints: [
+          "Objectifs, enjeux et périmètre",
+          "Engagement et signature de la direction",
+          "Rôles et responsabilités : direction, RSSI, DPO, propriétaires",
+          "Principes par thème, qui renvoient aux politiques thématiques",
+          "Gestion des risques et des incidents",
+          "Revue périodique, sensibilisation et sanctions",
+        ],
+      },
+      {
+        question: "Explique la différence entre le rôle du RSSI et celui du propriétaire de risque, à l'aide d'un exemple.",
+        expectedPoints: [
+          "Le RSSI conseille, propose des mesures et pilote le programme",
+          "Le propriétaire est le responsable métier qui supporte les conséquences",
+          "Il décide du traitement et accepte le risque résiduel",
+          "Un exemple concret (application, service, processus)",
+          "Une trace formelle de l'acceptation",
+          "La direction arbitre en cas de désaccord",
+        ],
+      },
+    ],
+    cards: [
+      { concept: "Gouvernance vs management", front: "Gouvernance, management, opérations ?", back: "Gouvernance : objectifs et appétence au risque. Management : stratégie, politiques, budget. Opérations : exécution au quotidien." },
+      { concept: "Gouvernance vs management", front: "Les repères internationaux de la gouvernance ?", back: "COBIT 2019, ISO/IEC 27014 et la fonction Govern du NIST CSF 2.0." },
+      { concept: "RSSI, DPO, propriétaire de risque", front: "Qui accepte un risque résiduel ?", back: "Le propriétaire du risque, souvent un directeur métier. Le RSSI conseille, il ne décide pas à sa place." },
+      { concept: "RSSI, DPO, propriétaire de risque", front: "Le modèle des trois lignes ?", back: "1re : gérer les risques (métiers, IT). 2e : encadrer et contrôler (RSSI, risques, conformité). 3e : audit interne indépendant." },
+      { concept: "PSSI et politiques thématiques", front: "Qu'est-ce qu'une PSSI ?", back: "La politique de sécurité de référence : objectifs, principes, rôles et périmètre, signée par la direction." },
+      { concept: "Pyramide documentaire", front: "Les niveaux de la pyramide documentaire ?", back: "PSSI, politiques thématiques, procédures, modes opératoires, enregistrements (les preuves)." },
+      { concept: "Lois, normes et référentiels", front: "Règlement, directive, norme ?", back: "Règlement : applicable directement (RGPD, DORA). Directive : à transposer (NIS 2). Norme : volontaire (ISO 27001)." },
+      { concept: "Lois, normes et référentiels", front: "Des référentiels de bonnes pratiques gratuits ?", back: "Le guide d'hygiène de l'ANSSI (42 mesures), les CIS Controls v8.1 (18 contrôles) et le NIST CSF 2.0." },
+      { concept: "Appétence au risque", front: "Appétence, tolérance, capacité ?", back: "Appétence : risque accepté. Tolérance : écart acceptable, en seuil mesurable. Capacité : maximum absorbable sans mettre l'organisation en péril." },
+    ],
+  },
+};
