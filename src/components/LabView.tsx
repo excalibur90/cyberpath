@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useProgress } from "@/components/ProgressProvider";
 import { LevelBadge, btn } from "@/components/ui";
+import { Bar } from "@/components/visual";
 import { getLab } from "@/data/labs";
 import { findModule } from "@/data/tracks";
 import { checkAnswer, generateSubnetLab, type LabAnswer } from "@/lib/labs";
@@ -54,6 +55,62 @@ function ResultTable({ result }: { result: QueryResult }) {
   );
 }
 
+/** Console libre : interroger l'index du lab sans contrainte, avant ou pendant les tâches. */
+function QueryConsole({ dataset }: { dataset: Dataset }) {
+  const [query, setQuery] = useState(`index=${dataset.index} | head 10`);
+  const [ran, setRan] = useState<{ result?: QueryResult; error?: string } | null>(null);
+  const run = (q = query) => {
+    try {
+      setRan({ result: runQuery(q, dataset) });
+    } catch (err) {
+      setRan({ error: err instanceof QueryError ? err.message : "Requête impossible à exécuter." });
+    }
+  };
+  return (
+    <details className="group mt-6 rounded-lg border border-border">
+      <summary className="cursor-pointer select-none px-4 py-3 text-sm font-medium">
+        Console libre <span className="font-normal text-muted">· explore l&apos;index {dataset.index} avant de répondre</span>
+      </summary>
+      <div className="border-t border-border px-4 pb-4 pt-3">
+        <p className="text-xs text-muted">Valeurs les plus fréquentes d&apos;un champ :</p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {dataset.fields.map((field) => (
+            <button
+              key={field}
+              onClick={() => {
+                const q = `index=${dataset.index} | top ${field}`;
+                setQuery(q);
+                run(q);
+              }}
+              className="rounded-md border border-border px-2 py-0.5 font-mono text-xs text-muted transition-colors hover:border-text hover:text-text"
+            >
+              {field}
+            </button>
+          ))}
+        </div>
+        <textarea
+          value={query}
+          rows={2}
+          spellCheck={false}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+              e.preventDefault();
+              run();
+            }
+          }}
+          className="mt-3 w-full rounded-md border border-border bg-bg px-3 py-2 font-mono text-sm outline-none focus:border-text"
+        />
+        <button onClick={() => run()} className={`${btn.ghost} mt-1 text-text`}>
+          ▶ Exécuter <span className="text-xs text-muted">(Ctrl+Entrée)</span>
+        </button>
+        {ran?.error && <p className="mt-2 text-sm text-danger">{ran.error}</p>}
+        {ran?.result && <ResultTable result={ran.result} />}
+      </div>
+    </details>
+  );
+}
+
 /** Points d'une tâche : 1 du premier coup sans indice, 0,5 après erreurs ou indices, 0 si la solution a été affichée. */
 const points = (s: TaskState) => (s.status === "right" ? (s.errors === 0 && s.hints === 0 ? 1 : 0.5) : 0);
 
@@ -83,7 +140,8 @@ export function LabView({ labId }: { labId: string }) {
 
   if (!lab) return <p className="text-sm text-muted">Préparation de l&apos;exercice…</p>;
 
-  const done = states.every((s) => s.status === "right" || s.status === "revealed");
+  const solved = states.filter((s) => s.status === "right" || s.status === "revealed").length;
+  const done = solved === states.length;
   const score = Math.round((states.reduce((sum, s) => sum + points(s), 0) / lab.tasks.length) * 100);
   const best = progress.labs[lab.id]?.best;
 
@@ -139,7 +197,20 @@ export function LabView({ labId }: { labId: string }) {
         </section>
       )}
 
-      <ol className="mt-10 flex flex-col divide-y divide-border border-y border-border">
+      {lab.dataset && <QueryConsole dataset={lab.dataset} />}
+
+      {/* Avancement, toujours visible dans les labs longs. */}
+      <div className="sticky top-14 z-10 -mx-1 mt-10 bg-bg/90 px-1 py-3 backdrop-blur md:top-0">
+        <div className="flex items-center justify-between text-xs text-muted">
+          <span>
+            {solved}/{lab.tasks.length} tâche{lab.tasks.length > 1 ? "s" : ""} résolue{lab.tasks.length > 1 ? "s" : ""}
+          </span>
+          {!done && solved > 0 && <span className="tabular-nums">score provisoire {score} %</span>}
+        </div>
+        <Bar value={(solved / lab.tasks.length) * 100} className="mt-2" />
+      </div>
+
+      <ol className="flex flex-col divide-y divide-border border-y border-border">
         {lab.tasks.map((t, i) => (
           <TaskItem
             key={`${lab.artifact.content}-${t.id}`}
