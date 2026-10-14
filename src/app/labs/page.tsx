@@ -1,6 +1,25 @@
 "use client";
 
-import { Container, FlaskConical, Gauge, Globe, Hospital, KeyRound, type LucideIcon, MailWarning, Network, RadioTower, RefreshCw, ScrollText, Terminal, Timer } from "lucide-react";
+import {
+  Bug,
+  Container,
+  FlaskConical,
+  Gauge,
+  GitBranch,
+  Globe,
+  History,
+  Hospital,
+  KeyRound,
+  type LucideIcon,
+  MailWarning,
+  Network,
+  RadioTower,
+  RefreshCw,
+  ScrollText,
+  Search,
+  Terminal,
+  Timer,
+} from "lucide-react";
 import Link from "next/link";
 import { LearnHeader } from "@/components/LearnTabs";
 import { useProgress } from "@/components/ProgressProvider";
@@ -21,6 +40,10 @@ const LAB_ICON: Record<string, LucideIcon> = {
   "lab-ebios-clinique": Hospital,
   "lab-http-headers": Globe,
   "lab-cvss-triage": Gauge,
+  "lab-siem-hunt": Search,
+  "lab-edr-tree": GitBranch,
+  "lab-forensic-timeline": History,
+  "lab-yara-rule": Bug,
 };
 
 export default function LabsPage() {

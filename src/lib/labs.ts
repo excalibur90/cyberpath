@@ -1,3 +1,4 @@
+import { type Dataset, matchesExpected, runQuery } from "./minispl";
 import type { Lab, LabTask } from "./types";
 
 export type LabAnswer = string | number | number[];
@@ -10,9 +11,17 @@ const normalize = (s: string) =>
     .replace(/^["'«\s]+|["'»\s.]+$/g, "")
     .replace(/\s+/g, " ");
 
-/** Corrige une réponse sans IA : texte normalisé, nombre avec tolérance, choix simple ou multiple. */
-export function checkAnswer(task: LabTask, value: LabAnswer): boolean {
+/** Corrige une réponse sans IA : texte normalisé, nombre avec tolérance, choix simple ou multiple, requête exécutée sur les journaux du lab. */
+export function checkAnswer(task: LabTask, value: LabAnswer, dataset?: Dataset): boolean {
   switch (task.type) {
+    case "query": {
+      if (typeof value !== "string" || !dataset || !task.check) return false;
+      try {
+        return matchesExpected(runQuery(value, dataset), task.check);
+      } catch {
+        return false;
+      }
+    }
     case "text":
       return typeof value === "string" && task.answers.some((a) => normalize(String(a)) === normalize(value));
     case "number": {

@@ -8,6 +8,7 @@ import { getLab } from "@/data/labs";
 import { findModule } from "@/data/tracks";
 import { checkAnswer, generateSubnetLab, type LabAnswer } from "@/lib/labs";
 import { seededOrder } from "@/lib/learning";
+import { type Dataset, QueryError, type QueryResult, runQuery } from "@/lib/minispl";
 import type { Lab, LabTask } from "@/lib/types";
 
 interface TaskState {
@@ -18,6 +19,40 @@ interface TaskState {
 }
 
 const blank = (t: LabTask): TaskState => ({ value: t.type === "multi" ? [] : t.type === "choice" ? -1 : "", status: "idle", errors: 0, hints: 0 });
+
+/** Résultat d'une requête, en tableau (25 lignes au plus). */
+function ResultTable({ result }: { result: QueryResult }) {
+  return (
+    <div className="mt-3">
+      <p className="mb-1.5 text-xs text-muted">
+        {result.rows.length} résultat{result.rows.length > 1 ? "s" : ""}
+        {result.rows.length > 25 ? " (25 premiers affichés)" : ""}
+      </p>
+      {result.rows.length > 0 && (
+        <div className="max-h-80 overflow-auto rounded-lg border border-border">
+          <table className="w-full text-left font-mono text-xs">
+            <thead className="sticky top-0 bg-surface-2">
+              <tr>
+                {result.columns.map((c) => (
+                  <th key={c} className="whitespace-nowrap px-3 py-1.5 font-medium">{c}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {result.rows.slice(0, 25).map((r, i) => (
+                <tr key={i} className="border-t border-border">
+                  {result.columns.map((c) => (
+                    <td key={c} className="whitespace-nowrap px-3 py-1.5">{String(r[c] ?? "")}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
 
 /** Points d'une tâche : 1 du premier coup sans indice, 0,5 après erreurs ou indices, 0 si la solution a été affichée. */
 const points = (s: TaskState) => (s.status === "right" ? (s.errors === 0 && s.hints === 0 ? 1 : 0.5) : 0);
@@ -57,7 +92,7 @@ export function LabView({ labId }: { labId: string }) {
   }
 
   function check(i: number) {
-    const ok = checkAnswer(lab!.tasks[i], states[i].value);
+    const ok = checkAnswer(lab!.tasks[i], states[i].value, lab!.dataset);
     const next = states.map((s, j) => (j === i ? { ...s, status: ok ? ("right" as const) : ("wrong" as const), errors: s.errors + (ok ? 0 : 1) } : s));
     setStates(next);
     if (next.every((s) => s.status === "right" || s.status === "revealed") && !saved) finish(next);
@@ -110,6 +145,7 @@ export function LabView({ labId }: { labId: string }) {
             key={`${lab.artifact.content}-${t.id}`}
             n={i + 1}
             seed={`${lab.id}:${round}`}
+            dataset={lab.dataset}
             task={t}
             state={states[i]}
             onChange={(value) => patch(i, { value, status: states[i].status === "wrong" ? "idle" : states[i].status })}
@@ -155,6 +191,7 @@ export function LabView({ labId }: { labId: string }) {
 function TaskItem({
   n,
   seed,
+  dataset,
   task,
   state,
   onChange,
@@ -164,6 +201,7 @@ function TaskItem({
 }: {
   n: number;
   seed: string;
+  dataset?: Dataset;
   task: LabTask;
   state: TaskState;
   onChange: (v: LabAnswer) => void;
@@ -174,6 +212,16 @@ function TaskItem({
   const locked = state.status === "right" || state.status === "revealed";
   const empty =
     task.type === "multi" ? (state.value as number[]).length === 0 : task.type === "choice" ? state.value === -1 : String(state.value).trim() === "";
+  // Requête : dernier résultat (ou erreur) affiché sous la zone de saisie.
+  const [ran, setRan] = useState<{ result?: QueryResult; error?: string } | null>(null);
+  const execute = () => {
+    if (!dataset) return;
+    try {
+      setRan({ result: runQuery(String(state.value), dataset) });
+    } catch (err) {
+      setRan({ error: err instanceof QueryError ? err.message : "Requête impossible à exécuter." });
+    }
+  };
   // Options affichées dans un ordre mélangé (sauf un simple Oui/Non) : la bonne réponse, rédigée en premier, ne l'est plus à l'écran.
   const count = task.options?.length ?? 0;
   const order = count > 2 ? seededOrder(`${seed}:${task.id}`, count) : Array.from({ length: count }, (_, i) => i);
@@ -186,7 +234,33 @@ function TaskItem({
       </p>
 
       <div className="mt-3">
-        {task.type === "text" || task.type === "number" ? (
+        {task.type === "query" ? (
+          <div>
+            <textarea
+              value={String(state.value)}
+              disabled={locked}
+              rows={3}
+              spellCheck={false}
+              placeholder={task.placeholder ?? `index=${dataset?.index ?? "…"} …`}
+              onChange={(e) => onChange(e.target.value)}
+              onKeyDown={(e) => {
+                // Ctrl+Entrée (ou Cmd+Entrée) exécute la requête.
+                if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !empty) {
+                  e.preventDefault();
+                  execute();
+                }
+              }}
+              className="w-full rounded-md border border-border bg-bg px-3 py-2 font-mono text-sm outline-none focus:border-text disabled:opacity-70"
+            />
+            {!locked && (
+              <button onClick={execute} disabled={empty} className={`${btn.ghost} mt-1 text-text`}>
+                ▶ Exécuter <span className="text-xs text-muted">(Ctrl+Entrée)</span>
+              </button>
+            )}
+            {ran?.error && <p className="mt-2 text-sm text-danger">{ran.error}</p>}
+            {ran?.result && <ResultTable result={ran.result} />}
+          </div>
+        ) : task.type === "text" || task.type === "number" ? (
           <input
             value={String(state.value)}
             disabled={locked}
@@ -229,7 +303,14 @@ function TaskItem({
 
       {!locked && (
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-          <button onClick={onCheck} disabled={empty} className={btn.secondary}>
+          <button
+            onClick={() => {
+              if (task.type === "query") execute();
+              onCheck();
+            }}
+            disabled={empty}
+            className={btn.secondary}
+          >
             Vérifier
           </button>
           {state.hints < task.hints.length && (
@@ -257,8 +338,15 @@ function TaskItem({
       {locked && (
         <div className="mt-3 border-l-2 border-border pl-3 text-sm">
           <p className={state.status === "right" ? "text-success" : "text-muted"}>
-            {state.status === "right" ? "Exact." : `Réponse : ${task.type === "text" || task.type === "number" ? task.answers[0] : task.answers.map((a) => task.options![Number(a)]).join(" · ")}`}
+            {state.status === "right"
+              ? "Exact."
+              : task.type === "query"
+                ? "Une solution possible :"
+                : `Réponse : ${task.type === "text" || task.type === "number" ? task.answers[0] : task.answers.map((a) => task.options![Number(a)]).join(" · ")}`}
           </p>
+          {task.type === "query" && (
+            <pre className="mt-1.5 overflow-x-auto rounded-md bg-surface-2 px-3 py-2 font-mono text-xs text-text">{String(task.answers[0])}</pre>
+          )}
           <p className="mt-1 leading-relaxed text-muted">{task.explanation}</p>
         </div>
       )}

@@ -136,6 +136,9 @@ Une bonne hypothèse est **précise et testable** :
 
 Même une chasse qui ne trouve rien est utile : elle laisse une règle de détection, ou révèle qu'une source de données manque.
 
+> [!TIP]
+> Le lab [Arbre de processus d'un poste infecté](/labs/lab-edr-tree) reprend tout ce module sur un cas concret : vecteur d'entrée, implant, persistance et vol d'identifiants dans LSASS.
+
 ## À retenir
 
 - L'EDR observe processus, réseau, fichiers, registre et mémoire, et permet d'**isoler**, tuer, mettre en quarantaine.

@@ -1,4 +1,5 @@
 import type { Lab } from "@/lib/types";
+import { socLabs } from "./labs-soc";
 
 /**
  * Labs interactifs : un cas réaliste, un artefact à analyser (journal, en-têtes, configuration…)
@@ -691,6 +692,7 @@ Correctif de l'éditeur disponible : 9.4.1`,
       },
     ],
   },
+  ...socLabs,
 ];
 
 export const getLab = (id: string) => labs.find((l) => l.id === id);

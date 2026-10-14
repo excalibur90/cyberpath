@@ -122,6 +122,9 @@ psort.py -o l2tcsv -w pc07.csv pc07.plaso "date > '2026-10-14 10:00:00'"
 
 On analyse ensuite la chronologie dans **Timesketch** ou **Timeline Explorer** : on part d'un point connu (l'alerte), on regarde ce qui précède (comment est-il entré ?) et ce qui suit (qu'a-t-il fait ?).
 
+> [!TIP]
+> Le lab [Chronologie d'une compromission](/labs/lab-forensic-timeline) te fait remettre dans l'ordre des artefacts de sources et de fuseaux différents, et repérer un fichier antidaté.
+
 ## À retenir
 
 - **Préserver, documenter, travailler sur des copies.** Isoler sans éteindre.

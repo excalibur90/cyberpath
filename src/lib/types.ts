@@ -1,3 +1,5 @@
+import type { Dataset } from "./minispl";
+
 export type Level = "debutant" | "intermediaire" | "avance";
 
 export const LEVEL_LABEL: Record<Level, string> = {
@@ -225,10 +227,12 @@ export interface ExamAttempt {
 export interface LabTask {
   id: string;
   prompt: string;
-  type: "text" | "number" | "choice" | "multi";
+  type: "text" | "number" | "choice" | "multi" | "query";
   options?: string[];
-  /** Texte : réponses acceptées. Nombre : [valeur]. Choix : [index]. Multiple : index attendus. */
+  /** Texte : réponses acceptées. Nombre : [valeur]. Choix : [index]. Multiple : index attendus. Requête : [requête de référence]. */
   answers: (string | number)[];
+  /** Requête : la colonne et les valeurs que le résultat doit contenir. */
+  check?: { column: string; values: (string | number)[] };
   tolerance?: number;
   placeholder?: string;
   hints: string[];
@@ -244,6 +248,8 @@ export interface Lab {
   summary: string;
   context: string;
   artifact: { title: string; content: string };
+  /** Journaux interrogeables par les tâches de type « requête ». */
+  dataset?: Dataset;
   tasks: LabTask[];
   /** Exercice régénérable à l'infini (nouvelles valeurs à chaque série). */
   generated?: boolean;

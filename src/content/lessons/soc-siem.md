@@ -181,6 +181,9 @@ flowchart LR
 
 Les règles sont gérées **comme du code** : un dépôt Git, une revue avant chaque changement, des tests automatiques (des journaux d'attaque rejoués doivent déclencher la règle, des journaux normaux ne doivent pas), un déploiement automatique vers le SIEM et un historique complet. Des outils comme **Atomic Red Team** permettent de rejouer des techniques ATT&CK pour vérifier qu'une règle les voit vraiment.
 
+> [!TIP]
+> Le lab [Chasse dans le SIEM](/labs/lab-siem-hunt) te fait écrire de vraies requêtes, exécutées sur les journaux d'une attaque : démêler le bruit, repérer un compte volé et suivre son déplacement.
+
 ## À retenir
 
 - Un SIEM **collecte, analyse, normalise, indexe** et alerte ; il ne détecte que ce que les règles décrivent.
