@@ -1,4 +1,5 @@
 import type { Lab } from "@/lib/types";
+import { extraLabs } from "./labs-extra";
 import { socLabs } from "./labs-soc";
 
 /**
@@ -693,6 +694,7 @@ Correctif de l'éditeur disponible : 9.4.1`,
     ],
   },
   ...socLabs,
+  ...extraLabs,
 ];
 
 export const getLab = (id: string) => labs.find((l) => l.id === id);
