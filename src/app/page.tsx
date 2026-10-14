@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowRight, Check, Flame, ShieldAlert, SquareStack, Target, Zap } from "lucide-react";
+import { ArrowRight, Check, Compass, FlaskConical, Flame, ShieldAlert, SquareStack, Target, Zap } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useProgress } from "@/components/ProgressProvider";
 import { ReadinessCard } from "@/components/Readiness";
 import { Bar, Ring, TrackIcon, trackColor, trackVars } from "@/components/visual";
-import { allModules, tracks } from "@/data/tracks";
+import { labs } from "@/data/labs";
+import { allModules, findModule, tracks } from "@/data/tracks";
 import { DAILY_GOAL, DAY, buildPlan, countValidated, dayKey, dueCardIds, streak, trackCompletion } from "@/lib/learning";
 import { featuredExam } from "@/lib/readiness";
 import type { Module, ModuleProgress, Track, VeilleFeed } from "@/lib/types";
@@ -58,6 +59,11 @@ export default function TodayPage() {
   const date = new Date(now).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   const validated = countValidated(progress);
   const mastered = Object.values(progress.concepts).filter((c) => c.mastery >= 75).length;
+  // Sans profil, l'écran d'accueil complet n'est montré qu'à un vrai débutant : sinon, on reprend là où il en est.
+  const started = progress.xp > 0 || Object.keys(progress.modules).length > 0;
+  // Lab conseillé : celui d'un module déjà validé, pas encore tenté. On met en pratique ce qu'on vient d'apprendre.
+  const lab = labs.find((l) => progress.modules[l.moduleId]?.status === "valide" && !progress.labs[l.id]);
+  const goalReached = todayXp >= DAILY_GOAL;
 
   return (
     <div className="animate-fade flex flex-col gap-10">
@@ -75,15 +81,15 @@ export default function TodayPage() {
             </div>
           </div>
           <div className="flex items-center gap-2" title="Objectif quotidien">
-            <Ring value={todayXp / DAILY_GOAL} size={44} stroke={5} color={todayXp >= DAILY_GOAL ? "var(--success)" : "var(--accent)"}>
-              {todayXp >= DAILY_GOAL ? <Check size={16} className="text-success" /> : <span className="text-[10px] font-medium tabular-nums">{todayXp}</span>}
+            <Ring value={todayXp / DAILY_GOAL} size={44} stroke={5} color={goalReached ? "var(--success)" : "var(--accent)"}>
+              {goalReached ? <Check size={16} className="text-success" /> : <span className="text-[10px] font-medium tabular-nums">{todayXp}</span>}
             </Ring>
             <div className="leading-tight">
               <p className="text-lg font-semibold tabular-nums">
                 {todayXp}
-                <span className="text-sm font-normal text-muted">/{DAILY_GOAL}</span>
+                <span className="text-sm font-normal text-muted">{goalReached ? " XP" : `/${DAILY_GOAL}`}</span>
               </p>
-              <p className="text-[11px] text-muted">XP aujourd&apos;hui</p>
+              <p className={`text-[11px] ${goalReached ? "text-success" : "text-muted"}`}>{goalReached ? "objectif du jour atteint" : "XP aujourd'hui"}</p>
             </div>
           </div>
         </div>
@@ -99,7 +105,7 @@ export default function TodayPage() {
         </p>
       )}
 
-      {!progress.profile ? (
+      {!progress.profile && !started ? (
         <Welcome />
       ) : current ? (
         <Hero track={current.track} module={current.module} p={current.p} label="Reprendre" />
@@ -109,8 +115,8 @@ export default function TodayPage() {
         <p className="rounded-2xl border border-border p-6 text-sm">Tous les modules du plan sont validés. Bravo !</p>
       )}
 
-      {progress.profile && (
-        <section className="grid gap-3 sm:grid-cols-2">
+      {(progress.profile || started) && (
+        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {!progress.diagnostic && (
             <Task icon={<Target size={18} />} title="Test de positionnement" detail="20 questions pour sauter ce que tu sais déjà" href="/diagnostic" tone="var(--accent)" />
           )}
@@ -125,6 +131,18 @@ export default function TodayPage() {
               href={`/parcours/${next.track.id}/${next.module.id}${next.mode === "express" ? "?etape=4&express=1" : ""}`}
               tone={trackColor(next.track.id)}
             />
+          )}
+          {lab && (
+            <Task
+              icon={<FlaskConical size={18} />}
+              title={lab.title}
+              detail={`Lab · ${lab.minutes} min · mets en pratique « ${findModule(lab.moduleId)!.module.title} »`}
+              href={`/labs/${lab.id}`}
+              tone={trackColor(findModule(lab.moduleId)!.track.id)}
+            />
+          )}
+          {!progress.profile && (
+            <Task icon={<Compass size={18} />} title="Choisis ton objectif" detail="Métier visé et rythme : ton plan s'y adapte" href="/bienvenue" tone="var(--accent)" />
           )}
         </section>
       )}
@@ -171,7 +189,7 @@ export default function TodayPage() {
 
       <section>
         <SectionHead title="Tes parcours" href="/parcours" action="Tout voir" />
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {tracks
             .filter((t) => !t.optional || progress.profile?.goal === t.id || t.modules.some((m) => progress.modules[m.id]))
             .map((t) => {
@@ -188,7 +206,14 @@ export default function TodayPage() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{t.title.split(" –")[0]}</p>
                   <p className="mt-0.5 text-xs text-muted">
-                    {c.done}/{c.total} modules{goal ? " · ton objectif" : ""}
+                    {c.done === c.total ? (
+                      <span className="inline-flex items-center gap-1 font-medium text-[var(--tc)]">
+                        <Check size={13} strokeWidth={2.5} /> Terminé
+                      </span>
+                    ) : (
+                      `${c.done}/${c.total} modules`
+                    )}
+                    {goal ? " · ton objectif" : ""}
                   </p>
                   <Bar value={c.ratio * 100} color="var(--tc)" className="mt-2.5" />
                 </div>

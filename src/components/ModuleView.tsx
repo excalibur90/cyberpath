@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Check, Dumbbell, MessageCircleQuestion, Repeat, Trophy, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, Dumbbell, MessageCircleQuestion, Repeat, Trophy, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChatPanel, type TutorMode } from "@/components/ChatPanel";
@@ -9,12 +9,13 @@ import { LessonView } from "@/components/LessonView";
 import { useProgress } from "@/components/ProgressProvider";
 import { QuizView } from "@/components/QuizView";
 import { useBank } from "@/components/useBank";
+import { PageSkeleton } from "@/components/Skeleton";
 import { LevelBadge, StatusBadge, btn } from "@/components/ui";
 import { Ring, trackVars } from "@/components/visual";
 import { findModule } from "@/data/tracks";
 import { labsForModule } from "@/data/labs";
 import { CATEGORY_LABEL } from "@/data/veille";
-import { XP, conceptKey, moduleMastery, newCardState, recommendFor } from "@/lib/learning";
+import { XP, buildPlan, conceptKey, moduleMastery, newCardState, recommendFor } from "@/lib/learning";
 import type { Progress, VeilleFeed, VeilleItem } from "@/lib/types";
 
 const KIND_LABEL = { cours: "Cours", lab: "Lab", doc: "Documentation", video: "Vidéo" };
@@ -124,6 +125,19 @@ export function ModuleView({
     setValidateMode("express");
     goTo(3);
   }
+
+  // Avant le chargement, la progression est vide : on n'affiche ni « Non commencé » ni la mauvaise étape.
+  if (!loaded) return <PageSkeleton />;
+
+  // Après le dernier module d'un parcours, on enchaîne sur la suite du plan (souvent un autre parcours).
+  const planNext = next ? undefined : buildPlan(progress).items.find((i) => i.module.id !== moduleId);
+  const after = next
+    ? { href: `/parcours/${track.id}/${next.id}`, label: "Module suivant", title: next.title }
+    : planNext && {
+        href: `/parcours/${planNext.track.id}/${planNext.module.id}`,
+        label: `Suite de ton plan · ${planNext.track.title.split(" –")[0]}`,
+        title: planNext.module.title,
+      };
 
   return (
     <div>
@@ -448,16 +462,26 @@ export function ModuleView({
 
       <Notes moduleId={moduleId} initial={progress.notes[moduleId] ?? ""} loaded={loaded} />
 
-      <div className="mt-10 flex justify-between gap-4 text-sm">
+      <nav className="mt-10 grid gap-3 sm:grid-cols-2" aria-label="Modules voisins">
         {prev ? (
-          <Link href={`/parcours/${track.id}/${prev.id}`} className="text-muted hover:text-text">← {prev.title}</Link>
+          <Link href={`/parcours/${track.id}/${prev.id}`} className="group rounded-2xl border border-border p-4 transition-colors hover:bg-surface-2/50">
+            <span className="flex items-center gap-1.5 text-xs text-muted">
+              <ArrowLeft size={13} className="transition-transform group-hover:-translate-x-0.5" /> Module précédent
+            </span>
+            <span className="mt-1 block text-sm font-medium leading-snug">{prev.title}</span>
+          </Link>
         ) : (
-          <span />
+          <span className="hidden sm:block" />
         )}
-        {next && (
-          <Link href={`/parcours/${track.id}/${next.id}`} className="text-right text-muted hover:text-text">{next.title} →</Link>
+        {after && (
+          <Link href={after.href} className="group rounded-2xl border border-border p-4 transition-colors hover:bg-surface-2/50 sm:text-right">
+            <span className="flex items-center gap-1.5 text-xs text-muted sm:justify-end">
+              {after.label} <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
+            </span>
+            <span className="mt-1 block text-sm font-medium leading-snug">{after.title}</span>
+          </Link>
         )}
-      </div>
+      </nav>
     </div>
   );
 }

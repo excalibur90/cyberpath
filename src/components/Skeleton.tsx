@@ -14,3 +14,15 @@ export function PageSkeleton() {
     </div>
   );
 }
+
+/** Squelette d'une grille de cartes, sous un en-tête déjà affiché (onglets, titre). */
+export function GridSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <div aria-busy="true" aria-live="polite" className="grid gap-4 sm:grid-cols-2">
+      <span className="sr-only">Chargement…</span>
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="h-56 animate-pulse rounded-3xl bg-surface-2" />
+      ))}
+    </div>
+  );
+}

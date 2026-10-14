@@ -144,6 +144,9 @@ export default function WelcomePage() {
           <button onClick={() => setStep(step + 1)} disabled={step === 0 && !goal} className={btn.primary}>
             Continuer
           </button>
+        ) : progress.diagnostic ? (
+          // Test déjà passé : le plan en tient compte, inutile de le reproposer en premier.
+          <button onClick={() => finish("/plan")} className={btn.primary}>Voir mon plan</button>
         ) : (
           <div className="flex flex-wrap gap-3">
             <button onClick={() => finish("/plan")} className={btn.secondary}>Voir mon plan</button>

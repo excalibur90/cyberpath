@@ -1,20 +1,31 @@
 "use client";
 
-import { ArrowRight, Clock } from "lucide-react";
+import { ArrowRight, Check, Clock } from "lucide-react";
 import Link from "next/link";
 import { useProgress } from "@/components/ProgressProvider";
 import { LearnHeader } from "@/components/LearnTabs";
+import { GridSkeleton } from "@/components/Skeleton";
 import { LevelBadge } from "@/components/ui";
 import { Ring, TrackIcon, trackVars } from "@/components/visual";
 import { tracks } from "@/data/tracks";
 import { trackCompletion, trackLevel } from "@/lib/learning";
 
+const INTRO = "Commence par les Fondamentaux, puis ta spécialité. Chaque module suit 5 étapes et se valide par un quiz à 80 %.";
+
 export default function ParcoursPage() {
-  const { progress } = useProgress();
+  const { progress, loaded } = useProgress();
   const goal = progress.profile?.goal;
+  // Avant le chargement, la progression est vide : on n'affiche pas de faux « 0 % ».
+  if (!loaded)
+    return (
+      <div>
+        <LearnHeader intro={INTRO} />
+        <GridSkeleton />
+      </div>
+    );
   return (
     <div className="animate-fade">
-      <LearnHeader intro="Commence par les Fondamentaux, puis ta spécialité. Chaque module suit 5 étapes et se valide par un quiz à 80 %." />
+      <LearnHeader intro={INTRO} />
       <ul className="grid gap-4 sm:grid-cols-2">
         {tracks.map((t) => {
           const c = trackCompletion(progress, t);
@@ -48,9 +59,15 @@ export default function ParcoursPage() {
                   <span>
                     {c.done}/{c.total} modules
                   </span>
-                  <span className="flex items-center gap-1">
-                    <Clock size={12} /> ≈ {hoursLeft} h
-                  </span>
+                  {c.done === c.total ? (
+                    <span className="flex items-center gap-1 font-medium text-[var(--tc)]">
+                      <Check size={13} strokeWidth={2.5} /> Terminé
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1">
+                      <Clock size={12} /> ≈ {hoursLeft} h
+                    </span>
+                  )}
                   <ArrowRight size={15} className="ml-auto text-[var(--tc)] transition-transform group-hover:translate-x-0.5" />
                 </div>
               </Link>

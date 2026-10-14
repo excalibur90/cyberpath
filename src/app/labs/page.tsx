@@ -23,6 +23,7 @@ import {
 import Link from "next/link";
 import { LearnHeader } from "@/components/LearnTabs";
 import { useProgress } from "@/components/ProgressProvider";
+import { GridSkeleton } from "@/components/Skeleton";
 import { LevelBadge } from "@/components/ui";
 import { Ring, TrackIcon, trackVars } from "@/components/visual";
 import { labs } from "@/data/labs";
@@ -46,12 +47,21 @@ const LAB_ICON: Record<string, LucideIcon> = {
   "lab-yara-rule": Bug,
 };
 
+const INTRO = "Des cas réalistes à résoudre dans l'application : journaux, en-têtes, configurations, analyse de risque. Correction automatique, sans IA et gratuit.";
+
 export default function LabsPage() {
-  const { progress } = useProgress();
+  const { progress, loaded } = useProgress();
+  if (!loaded)
+    return (
+      <div>
+        <LearnHeader intro={INTRO} />
+        <GridSkeleton count={6} />
+      </div>
+    );
   const done = labs.filter((l) => progress.labs[l.id]).length;
   return (
     <div className="animate-fade">
-      <LearnHeader intro="Des cas réalistes à résoudre dans l'application : journaux, en-têtes, configurations, analyse de risque. Correction automatique, sans IA et gratuit." />
+      <LearnHeader intro={INTRO} />
 
       <p className="mb-8 text-sm text-muted">
         <span className="font-semibold tabular-nums text-text">{done}</span>/{labs.length} labs réussis au moins une fois

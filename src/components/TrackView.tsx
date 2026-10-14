@@ -3,6 +3,7 @@
 import { ArrowRight, Check, Clock, Zap } from "lucide-react";
 import Link from "next/link";
 import { useProgress } from "@/components/ProgressProvider";
+import { PageSkeleton } from "@/components/Skeleton";
 import { SectionTitle } from "@/components/ui";
 import { Ring, TrackIcon, trackVars } from "@/components/visual";
 import { certifications } from "@/data/certifications";
@@ -23,7 +24,7 @@ const link = "text-text underline decoration-border underline-offset-4 hover:dec
 
 export function TrackView({ trackId }: { trackId: string }) {
   const track = getTrack(trackId)!;
-  const { progress } = useProgress();
+  const { progress, loaded } = useProgress();
   const c = trackCompletion(progress, track);
   const lvl = trackLevel(progress, track.id);
   const prereq = track.prerequisite ? getTrack(track.prerequisite) : undefined;
@@ -32,6 +33,8 @@ export function TrackView({ trackId }: { trackId: string }) {
     const r = recommendFor(progress, track, m);
     return r === "start" || r === "express";
   });
+
+  if (!loaded) return <PageSkeleton />;
 
   return (
     <div className="animate-fade" style={trackVars(track.id)}>
@@ -57,9 +60,15 @@ export function TrackView({ trackId }: { trackId: string }) {
           <span>
             <span className="font-semibold text-text tabular-nums">{c.done}</span>/{c.total} modules validés
           </span>
-          <span className="flex items-center gap-1">
-            <Clock size={13} /> ≈ {hoursLeft} h restantes
-          </span>
+          {c.done === c.total ? (
+            <span className="flex items-center gap-1 font-medium text-[var(--tc)]">
+              <Check size={13} strokeWidth={2.5} /> Parcours terminé
+            </span>
+          ) : (
+            <span className="flex items-center gap-1">
+              <Clock size={13} /> ≈ {hoursLeft} h restantes
+            </span>
+          )}
           {lvl && (
             <span>
               Niveau estimé : <span className="text-text">{LEVEL_LABEL[lvl]}</span>
