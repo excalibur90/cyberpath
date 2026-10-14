@@ -445,3 +445,18 @@ body {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E")
     center / 70% no-repeat;
 }
+
+/* Écoute de la leçon : le bloc en cours de lecture est surligné. */
+.md .tts-current {
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+  box-shadow: 0 0 0 0.3rem color-mix(in oklab, var(--accent) 12%, transparent);
+  transition: background-color 0.2s;
+}
+.md tbody tr.tts-current td {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+  box-shadow: none;
+}
+.md tr.tts-current {
+  box-shadow: none;
+}

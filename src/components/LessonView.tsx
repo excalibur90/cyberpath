@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LessonAudio } from "@/components/LessonAudio";
 import { Markdown, headings } from "@/components/Markdown";
 import { trackColor } from "@/components/visual";
 import { findModule } from "@/data/tracks";
 import type { Module } from "@/lib/types";
 
-/** Leçon rédigée à l'avance : lecture, table des matières, et tuteur au surlignage. */
+/** Leçon rédigée à l'avance : lecture ou écoute, table des matières, et tuteur au surlignage. */
 export function LessonView({
   module,
   markdown,
@@ -111,7 +112,11 @@ export function LessonView({
         </div>
       )}
       <div className="min-w-0">
-        <p className="mb-8 text-xs text-muted">≈ {minutes} min de lecture · surligne un passage pour le faire expliquer par le tuteur</p>
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <p className="text-xs text-muted">≈ {minutes} min de lecture · surligne un passage pour le faire expliquer par le tuteur</p>
+          {/* Écouter jusqu'au bout compte comme une lecture complète. */}
+          <LessonAudio root={container} onFinished={onRead} />
+        </div>
         <div ref={container} className="relative max-w-2xl" onMouseUp={onMouseUp}>
           <Markdown>{markdown}</Markdown>
           {selection && (
