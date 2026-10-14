@@ -178,11 +178,11 @@ export const diagnosticQuestions: DiagnosticQuestion[] = [
     options: [
       "Le délai maximal acceptable pour redémarrer un service",
       "La perte de données maximale acceptable, en durée",
-      "La durée maximale d'interruption tolérable (PDMA)",
+      "La durée maximale d'interruption admissible (DMIA)",
       "La fréquence minimale des tests du plan de reprise",
     ],
     answer: 1,
-    explanation: "Le RPO est la quantité de données qu'on accepte de perdre (par exemple 4 h). Le RTO est le délai de redémarrage, la PDMA la durée d'interruption au-delà de laquelle l'activité est menacée.",
+    explanation: "Le RPO (en français PDMA, perte de données maximale admissible) est la quantité de données qu'on accepte de perdre, par exemple 4 h. Le RTO est le délai de redémarrage, et la DMIA la durée d'interruption au-delà de laquelle l'activité est menacée.",
   },
   // Cloud
   {

@@ -747,7 +747,7 @@ const grc: Track = {
       summary: "Préparer l'entreprise à survivre à une cyberattaque majeure.",
       objectives: [
         "Réaliser un bilan d'impact sur l'activité (BIA)",
-        "Définir RTO, RPO et PDMA",
+        "Définir RTO, RPO, DMIA et PDMA",
         "Distinguer PCA, PRA et PCI",
         "Organiser un exercice de crise cyber",
       ],
