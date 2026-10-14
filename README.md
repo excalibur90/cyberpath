@@ -118,7 +118,9 @@ Le serveur n'écoute que sur ta machine. Pour l'ouvrir depuis ton iPhone, le plu
 
 ## Tes données
 
-Tout reste sur ton ordinateur, dans le dossier `data/` (ignoré par git) : progression, paramètres, questions supplémentaires générées, cache de la veille, historique des dépenses IA. Pense à exporter ta progression depuis **Paramètres** de temps en temps.
+Tout reste sur ton ordinateur, dans le dossier `data/` (ignoré par git) : progression, paramètres, questions supplémentaires générées, cache de la veille, historique des dépenses IA.
+
+La progression est sauvegardée automatiquement dans `data/backups/` : une copie par jour (30 jours conservés) et une copie de sécurité avant toute action qui la ferait baisser (réinitialisation, import, restauration). Dans **Paramètres**, tu peux ajouter un dossier de copie (OneDrive, clé USB…) pour survivre à une panne du disque, sauvegarder à la demande et restaurer une copie.
 
 ## Sécurité
 

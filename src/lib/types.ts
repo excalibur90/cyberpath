@@ -270,6 +270,24 @@ export interface Settings {
   monthlyBudgetUsd: number;
   ollamaUrl: string;
   ollamaModel: string;
+  /** Dossier où copier aussi les sauvegardes (OneDrive, clé USB…) ; vide = sauvegardes locales seulement. */
+  backupDir: string;
+}
+
+export interface BackupInfo {
+  name: string;
+  kind: "quotidienne" | "sécurité";
+  /** Date d'écriture (ISO). */
+  date: string;
+  size: number;
+}
+
+export interface BackupStatus {
+  localDir: string;
+  externalDir: string;
+  /** null : pas de dossier externe ; false : dossier configuré mais injoignable. */
+  externalReachable: boolean | null;
+  items: BackupInfo[];
 }
 
 export interface ChatMessage {

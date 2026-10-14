@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { parseBody } from "@/lib/api";
-import { getProgress, saveProgress } from "@/lib/store";
+import { ensureDailyBackup, getProgress, saveProgress } from "@/lib/store";
 
 const id = z.string().max(80);
 const level = z.enum(["debutant", "intermediaire", "avance"]);
@@ -67,6 +67,8 @@ const progressSchema = z.object({
 });
 
 export async function GET() {
+  // Première ouverture de la journée : une copie du jour est créée si elle n'existe pas encore.
+  ensureDailyBackup().catch((err) => console.error("Sauvegarde du jour impossible :", err));
   return Response.json(await getProgress());
 }
 

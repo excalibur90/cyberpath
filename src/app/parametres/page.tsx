@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BackupPanel } from "@/components/BackupPanel";
 import { useProgress } from "@/components/ProgressProvider";
 import { PageHeader, btn } from "@/components/ui";
 import { MODEL_LABEL, PRESETS, TASK_FREQUENCY, TASK_LABEL, USAGE_LABEL, estimateCost, formatUsd } from "@/lib/pricing";
@@ -273,11 +274,13 @@ export default function SettingsPage() {
         </div>
       )}
 
+      <BackupPanel />
+
       <section className="border-t border-border pt-8">
         <p className="text-sm font-medium">Mes données</p>
         <p className="mt-1 text-sm text-muted">
-          Tout reste sur ton poste (dossier <code className="font-mono">data/</code>). Exporte régulièrement ta progression pour la sauvegarder ou la
-          transférer sur un autre ordinateur.
+          Tout reste sur ton poste (dossier <code className="font-mono">data/</code>). L&apos;export sert surtout à transférer ta progression sur un
+          autre ordinateur ; les sauvegardes automatiques ci-dessus la protègent au quotidien.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <button onClick={exportData} className={btn.secondary}>Exporter ma progression</button>
@@ -295,7 +298,7 @@ export default function SettingsPage() {
           />
           <button
             onClick={() => {
-              if (!confirm("Effacer toute ta progression (XP, modules, révisions, notes) ? Les leçons générées sont conservées.")) return;
+              if (!confirm("Effacer toute ta progression (XP, modules, révisions, notes) ? Une copie de sécurité est faite avant, restaurable dans « Sauvegardes automatiques ».")) return;
               update(() => ({
                 modules: {},
                 certGoals: [],
