@@ -35,7 +35,11 @@ export default function ParcoursPage() {
                 </div>
                 <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <h2 className="text-lg font-semibold tracking-tight">{t.title}</h2>
-                  {goal === t.id && <span className="text-xs font-medium text-[var(--tc)]">ton objectif</span>}
+                  {goal === t.id ? (
+                    <span className="text-xs font-medium text-[var(--tc)]">ton objectif</span>
+                  ) : (
+                    t.optional && <span className="text-xs text-muted">spécialité complémentaire, hors de ton plan</span>
+                  )}
                 </div>
                 <p className="mt-0.5 text-sm font-medium text-[var(--tc)]">{t.tagline}</p>
                 <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-muted">{t.description}</p>

@@ -1024,7 +1024,216 @@ const cloud: Track = {
   ],
 };
 
-export const tracks: Track[] = [fondamentaux, soc, grc, cloud];
+const appsec: Track = {
+  id: "appsec",
+  title: "Sécurité applicative et DevSecOps",
+  tagline: "Construire des logiciels sûrs dès la conception",
+  description:
+    "Intégrer la sécurité au développement : exigences, modélisation des menaces, code sûr, tests automatisés, chaîne d'approvisionnement logicielle et API. Une spécialité défensive, complémentaire du cloud et de la GRC.",
+  jobs: ["Ingénieur sécurité applicative (AppSec)", "Ingénieur DevSecOps", "Security champion", "Consultant sécurité du développement"],
+  prerequisite: "fondamentaux",
+  optional: true,
+  modules: [
+    {
+      id: "as-ssdlc",
+      title: "Le cycle de développement sécurisé",
+      level: "debutant",
+      hours: 6,
+      summary: "Faire de la sécurité une étape de chaque sprint, pas un audit en fin de projet.",
+      objectives: [
+        "Intégrer la sécurité à chaque phase du développement (shift left)",
+        "Évaluer et structurer une démarche avec OWASP SAMM et le NIST SSDF",
+        "Définir des exigences de sécurité vérifiables avec l'OWASP ASVS",
+        "Animer un réseau de security champions",
+      ],
+      concepts: [
+        "Shift left et SSDLC",
+        "OWASP SAMM",
+        "NIST SSDF",
+        "OWASP ASVS",
+        "Security champions",
+        "Critères de sécurité d'une user story",
+      ],
+      practice:
+        "Évalue la maturité d'un projet que tu connais avec le questionnaire OWASP SAMM, puis choisis 10 exigences ASVS de niveau 1 pour une application web et transforme-les en critères d'acceptation.",
+      resources: [
+        { label: "OWASP SAMM", url: "https://owaspsamm.org/", kind: "doc", free: true },
+        { label: "OWASP ASVS", url: "https://owasp.org/www-project-application-security-verification-standard/", kind: "doc", free: true },
+        { label: "NIST SSDF (SP 800-218)", url: "https://csrc.nist.gov/projects/ssdf", kind: "doc", free: true },
+      ],
+    },
+    {
+      id: "as-menaces",
+      title: "Modélisation des menaces",
+      level: "intermediaire",
+      hours: 6,
+      summary: "Trouver les failles de conception sur un schéma, avant d'écrire la première ligne de code.",
+      objectives: [
+        "Dessiner un diagramme de flux de données avec ses frontières de confiance",
+        "Identifier les menaces avec STRIDE",
+        "Prioriser les menaces et choisir les contre-mesures",
+        "Intégrer la modélisation aux revues de conception",
+      ],
+      concepts: [
+        "Les quatre questions",
+        "Diagramme de flux de données",
+        "Frontières de confiance",
+        "STRIDE",
+        "Arbres d'attaque et cas d'abus",
+        "Traitement des menaces",
+      ],
+      practice:
+        "Modélise une application de prise de rendez-vous en ligne avec OWASP Threat Dragon : diagramme de flux, frontières de confiance, dix menaces STRIDE et leurs contre-mesures.",
+      resources: [
+        { label: "OWASP Threat Dragon", url: "https://www.threatdragon.com/", kind: "lab", free: true },
+        { label: "Threat Modeling Manifesto", url: "https://www.threatmodelingmanifesto.org/", kind: "doc", free: true },
+        { label: "OWASP – Threat Modeling Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html", kind: "doc", free: true },
+      ],
+    },
+    {
+      id: "as-code",
+      title: "Code sûr et revue de code",
+      level: "intermediaire",
+      hours: 8,
+      summary: "Reconnaître une faiblesse dans le code et savoir la corriger à la racine.",
+      objectives: [
+        "Reconnaître les faiblesses courantes du CWE Top 25 dans du code",
+        "Appliquer les principes de codage sûr : validation, encodage, requêtes paramétrées",
+        "Gérer correctement mots de passe, sessions et cryptographie dans le code",
+        "Mener une revue de code orientée sécurité et rédiger ses constats",
+      ],
+      concepts: [
+        "CWE Top 25",
+        "Validation des entrées et encodage des sorties",
+        "Requêtes paramétrées",
+        "Mots de passe et sessions",
+        "Cryptographie dans le code",
+        "Erreurs et journalisation",
+        "Revue de code sécurité",
+      ],
+      practice:
+        "Fais la revue de sécurité d'un petit projet open source : cinq constats rédigés avec la ligne de code, la faiblesse CWE, le risque et la correction proposée.",
+      resources: [
+        { label: "OWASP Cheat Sheet Series", url: "https://cheatsheetseries.owasp.org/", kind: "doc", free: true },
+        { label: "MITRE – CWE Top 25", url: "https://cwe.mitre.org/top25/", kind: "doc", free: true },
+        { label: "OWASP – Secure Coding Practices", url: "https://owasp.org/www-project-secure-coding-practices-quick-reference-guide/", kind: "doc", free: true },
+      ],
+    },
+    {
+      id: "as-tests",
+      title: "Tests de sécurité automatisés",
+      level: "intermediaire",
+      hours: 8,
+      summary: "Outiller la chaîne de développement sans noyer les équipes sous les alertes.",
+      objectives: [
+        "Distinguer SAST, DAST, SCA et la détection de secrets",
+        "Intégrer ces outils dans une chaîne CI sans bloquer les équipes",
+        "Trier les résultats et traiter les faux positifs",
+        "Prioriser les vulnérabilités avec CVSS, EPSS et le catalogue KEV",
+      ],
+      concepts: [
+        "SAST",
+        "DAST",
+        "SCA et dépendances",
+        "Détection de secrets",
+        "Intégration en CI/CD",
+        "Triage et faux positifs",
+        "CVSS, EPSS, KEV",
+      ],
+      practice:
+        "Ajoute Semgrep, une analyse des dépendances et gitleaks à la CI d'un dépôt personnel ; trie les résultats et documente un faux positif.",
+      resources: [
+        { label: "Semgrep – documentation", url: "https://semgrep.dev/docs/", kind: "doc", free: true },
+        { label: "ZAP", url: "https://www.zaproxy.org/", kind: "lab", free: true },
+        { label: "FIRST – EPSS", url: "https://www.first.org/epss/", kind: "doc", free: true },
+      ],
+    },
+    {
+      id: "as-supply",
+      title: "Chaîne d'approvisionnement et CI/CD",
+      level: "avance",
+      hours: 8,
+      summary: "Protéger ce qui fabrique le logiciel : dépendances, pipelines et artefacts.",
+      objectives: [
+        "Expliquer les attaques sur les dépendances et les pipelines",
+        "Durcir une chaîne CI/CD : permissions, secrets, actions épinglées",
+        "Produire SBOM, signatures et provenance (SLSA)",
+        "Organiser la mise à jour des dépendances",
+      ],
+      concepts: [
+        "Attaques sur les dépendances",
+        "Sécurité des pipelines CI/CD",
+        "Secrets en CI/CD",
+        "SBOM et VEX",
+        "SLSA et provenance",
+        "Mises à jour des dépendances",
+      ],
+      practice:
+        "Durcis un workflow GitHub Actions : permissions minimales, actions épinglées par empreinte, fédération OIDC au lieu de secrets, et génération d'un SBOM. Mesure le résultat avec OpenSSF Scorecard.",
+      resources: [
+        { label: "SLSA", url: "https://slsa.dev/", kind: "doc", free: true },
+        { label: "OpenSSF Scorecard", url: "https://scorecard.dev/", kind: "lab", free: true },
+        { label: "OWASP Top 10 CI/CD Security Risks", url: "https://owasp.org/www-project-top-10-ci-cd-security-risks/", kind: "doc", free: true },
+      ],
+    },
+    {
+      id: "as-api",
+      title: "Sécurité des API",
+      level: "avance",
+      hours: 8,
+      summary: "Les API exposent directement les données : autorisation, jetons et inventaire.",
+      objectives: [
+        "Expliquer les risques de l'OWASP API Security Top 10",
+        "Vérifier l'autorisation au niveau de chaque objet et de chaque propriété",
+        "Mettre en œuvre OAuth 2.0 et OpenID Connect sans les pièges courants des JWT",
+        "Protéger et inventorier les API : passerelle, quotas, validation de schéma",
+      ],
+      concepts: [
+        "OWASP API Security Top 10",
+        "BOLA et autorisation",
+        "OAuth 2.0 et OpenID Connect",
+        "JWT",
+        "Limitation de débit",
+        "Passerelle et validation de schéma",
+        "Inventaire des API",
+      ],
+      practice:
+        "Écris la spécification OpenAPI d'une petite API, active la validation de schéma et une vérification d'autorisation par objet, puis écris un test automatisé qui prouve qu'un utilisateur ne peut pas lire les données d'un autre.",
+      resources: [
+        { label: "OWASP API Security Top 10", url: "https://owasp.org/API-Security/", kind: "doc", free: true },
+        { label: "RFC 9700 – Bonnes pratiques de sécurité OAuth 2.0", url: "https://datatracker.ietf.org/doc/html/rfc9700", kind: "doc", free: true },
+        { label: "OWASP – REST Security Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html", kind: "doc", free: true },
+      ],
+    },
+  ],
+  certPath: [
+    {
+      title: "Premier pas outillé",
+      note: "Peu chère et centrée sur des outils que beaucoup d'équipes utilisent déjà : analyse de code, secrets, dépendances.",
+      certIds: ["gh-500"],
+    },
+    {
+      title: "Ta cible : CSSLP",
+      note: "La référence internationale du développement sécurisé. Passe l'examen tôt pour obtenir le statut Associate of ISC2, en attendant l'expérience requise.",
+      certIds: ["csslp"],
+    },
+    {
+      title: "Une preuve pratique",
+      note: "Examens sur machine, appréciés des équipes techniques DevSecOps.",
+      certIds: ["cdp", "cks"],
+    },
+    {
+      title: "Objectif de carrière",
+      note: "Souvent financée par l'employeur, avec la formation SANS associée.",
+      certIds: ["gweb"],
+    },
+  ],
+};
+
+export const tracks: Track[] = [fondamentaux, soc, grc, cloud, appsec];
+
+/** Parcours du tronc principal : plan, test de positionnement et totaux. Les spécialités complémentaires n'y entrent que si elles sont l'objectif choisi. */
+export const coreTracks: Track[] = tracks.filter((t) => !t.optional);
 
 export function getTrack(id: string): Track | undefined {
   return tracks.find((t) => t.id === id);

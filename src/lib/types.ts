@@ -44,6 +44,8 @@ export interface Track {
   jobs: string[];
   /** Parcours conseillé avant celui-ci (en plus des fondamentaux). */
   prerequisite?: string;
+  /** Spécialité complémentaire : hors du plan, du test de positionnement et des totaux, sauf si c'est l'objectif choisi. */
+  optional?: boolean;
   modules: Module[];
   certPath: CertStep[];
 }
@@ -140,7 +142,7 @@ export interface CardState {
   lapses: number;
 }
 
-export type Goal = "soc" | "grc" | "cloud" | "explorer";
+export type Goal = "soc" | "grc" | "cloud" | "appsec" | "explorer";
 
 export interface Profile {
   firstName?: string;

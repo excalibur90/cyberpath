@@ -182,6 +182,12 @@ export const MODULE_RULES: { moduleId: string; pattern: RegExp }[] = [
   { moduleId: "cl-detection", pattern: /(cloudtrail|guardduty|defender for cloud)/i },
   { moduleId: "cl-conteneurs", pattern: /(docker|kubernetes|\bk8s\b|conteneur|container|helm)/i },
   { moduleId: "cl-posture", pattern: /(misconfigur|mauvaise configuration|terraform|\biac\b|cspm|cis benchmark)/i },
+  { moduleId: "as-ssdlc", pattern: /(secure by design|sécurisé dès la conception|devsecops|\bssdlc\b|\bssdf\b|\bsamm\b)/i },
+  { moduleId: "as-menaces", pattern: /(threat model|modélisation des menaces|\bstride\b)/i },
+  { moduleId: "as-code", pattern: /(secure coding|codage sécurisé|code review|revue de code|\bcwe\b|memory safety|sûreté mémoire)/i },
+  { moduleId: "as-tests", pattern: /(\bsast\b|\bdast\b|semgrep|codeql|sonarqube|dependabot|secret scanning)/i },
+  { moduleId: "as-supply", pattern: /(dependency confusion|typosquat|github actions|ci\/cd|pipeline|\bsbom\b|\bslsa\b|xz utils|open source package|paquet open source)/i },
+  { moduleId: "as-api", pattern: /(\bapi\b|graphql|\bjwt\b|\bbola\b|\bidor\b)/i },
 ];
 
 export const VEILLE_METHOD: { title: string; text: string }[] = [

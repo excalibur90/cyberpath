@@ -1,4 +1,4 @@
-import { Cloud, Layers, type LucideIcon, Radar, Scale } from "lucide-react";
+import { Cloud, Code, Layers, type LucideIcon, Radar, Scale } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 
 /** Identité visuelle de chaque parcours : une couleur (définie dans globals.css, claire et sombre) et une icône. */
@@ -7,6 +7,7 @@ const TRACK_ICON: Record<string, LucideIcon> = {
   soc: Radar,
   grc: Scale,
   cloud: Cloud,
+  appsec: Code,
 };
 
 export const trackColor = (trackId: string) => `var(--t-${trackId}, var(--accent))`;

@@ -166,7 +166,9 @@ export default function TodayPage() {
       <section>
         <SectionHead title="Tes parcours" href="/parcours" action="Tout voir" />
         <div className="grid gap-3 sm:grid-cols-2">
-          {tracks.map((t) => {
+          {tracks
+            .filter((t) => !t.optional || progress.profile?.goal === t.id || t.modules.some((m) => progress.modules[m.id]))
+            .map((t) => {
             const c = trackCompletion(progress, t);
             const goal = progress.profile?.goal === t.id;
             return (

@@ -12,6 +12,7 @@ const GOALS: { id: Goal; title: string; text: string }[] = [
   { id: "soc", title: "Analyste SOC", text: "Détecter, investiguer et répondre aux incidents. Très recherché en France." },
   { id: "grc", title: "Consultant GRC", text: "ISO 27001, EBIOS RM, NIS2, audit : piloter la sécurité et la conformité." },
   { id: "cloud", title: "Sécurité du cloud", text: "Sécuriser AWS, Azure et Kubernetes." },
+  { id: "appsec", title: "Sécurité applicative", text: "Développement sécurisé, DevSecOps, API : construire des logiciels sûrs." },
   { id: "explorer", title: "Je ne sais pas encore", text: "Explorer les trois spécialités avant de choisir." },
 ];
 

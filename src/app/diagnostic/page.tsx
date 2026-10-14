@@ -6,7 +6,7 @@ import { useProgress } from "@/components/ProgressProvider";
 import { LearnHeader } from "@/components/LearnTabs";
 import { LevelBadge, ProgressBar, btn, card } from "@/components/ui";
 import { diagnosticQuestions as rawQuestions, type DiagnosticQuestion } from "@/data/diagnostic";
-import { tracks } from "@/data/tracks";
+import { coreTracks as tracks } from "@/data/tracks";
 import { DIAG_PER_TRACK, XP, levelFromTheta, nextTheta, pickDiagnosticQuestion, recommendFor, seededOrder } from "@/lib/learning";
 import { LEVEL_LABEL, type Level, type Progress } from "@/lib/types";
 

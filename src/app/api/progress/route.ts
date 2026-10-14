@@ -31,7 +31,7 @@ const progressSchema = z.object({
   profile: z
     .object({
       firstName: z.string().max(40).optional(),
-      goal: z.enum(["soc", "grc", "cloud", "explorer"]),
+      goal: z.enum(["soc", "grc", "cloud", "appsec", "explorer"]),
       hoursPerWeek: z.number().min(1).max(60),
       certBudgetEur: z.number().min(0).max(100_000),
       startedAt: z.string().max(40),
