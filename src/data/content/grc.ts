@@ -284,7 +284,7 @@ export const grc: Record<string, ModuleContent> = {
         ["Un échantillon de tickets montrant les revues d'accès réalisées", "L'affirmation du responsable que les revues sont faites", "La procédure qui décrit comment faire les revues d'accès", "Un courriel annonçant que les revues commenceront bientôt"],
         "Les enregistrements prouvent ce qui est fait ; une procédure montre seulement ce qui est prévu, et une déclaration doit être confirmée par des traces."],
       ["Preuves et échantillonnage", 2, "Pourquoi un auditeur travaille-t-il par échantillonnage ?",
-        ["Il ne peut pas tout vérifier : il tire des conclusions d'une sélection", "Parce que la norme interdit de consulter tous les dossiers", "Pour réduire le nombre de non-conformités relevées", "Parce que l'audité choisit lui-même les éléments présentés"],
+        ["Faute de temps, il conclut à partir d'une sélection", "Parce que la norme interdit de consulter tous les dossiers", "Pour réduire le nombre de non-conformités relevées", "Parce que l'audité choisit lui-même les éléments présentés"],
         "Un audit dure quelques jours : on vérifie un échantillon, aléatoire ou raisonné, et on en tire une conclusion avec un risque d'audit assumé. C'est l'auditeur qui choisit l'échantillon, jamais l'audité."],
       ["Non-conformité majeure/mineure", 2, "Sur 25 comptes échantillonnés, un seul ancien salarié a encore un accès actif ; le processus de départ existe et fonctionne par ailleurs. Comment classer ce constat ?",
         ["Non-conformité mineure : écart ponctuel dans un processus en place", "Non-conformité majeure : le processus de départ est absent", "Simple observation, sans aucun écart à signaler", "Opportunité d'amélioration, laissée au choix de l'audité"],
