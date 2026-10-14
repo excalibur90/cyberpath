@@ -1,0 +1,71 @@
+import type { ModuleContent } from "./types";
+
+/** Parcours Défensif / SOC : QCM complémentaires, questions ouvertes et cartes, alignés sur les leçons. */
+export const soc: Record<string, ModuleContent> = {
+  "soc-role": {
+    questions: [
+      ["SOC, CSIRT, CERT", 1, "Quelle est la différence principale entre un SOC et un CSIRT ?",
+        ["Le SOC détecte en continu ; le CSIRT pilote la réponse aux incidents", "Le SOC pilote la réponse aux incidents ; le CSIRT détecte en continu", "Le SOC est interne ; le CSIRT est toujours un service de l'État", "Aucune : ce sont deux noms commerciaux de la même équipe"],
+        "Le SOC assure la supervision et la détection, souvent 24 h/24. Le CSIRT (ou CERT) prend en charge la réponse : investigation, confinement, coordination, communication. Dans les petites structures, une même équipe porte souvent les deux rôles."],
+      ["Vrai/faux positif et faux négatif", 1, "Une alerte « connexion depuis un pays inhabituel » concerne un salarié réellement en déplacement, MFA validé. Comment la qualifies-tu ?",
+        ["Vrai positif bénin : activité réelle, mais légitime", "Faux positif : la règle s'est trompée sur l'activité observée", "Faux négatif : l'attaque n'a pas été détectée à temps", "Vrai positif malveillant : à escalader au N2 sans attendre"],
+        "La règle a vu juste : la connexion a bien eu lieu depuis ce pays, elle n'est simplement pas malveillante. Distinguer bénin et faux positif aide à régler les règles : un faux positif signale une règle à corriger, un bénin une exception à documenter."],
+      ["NIST SP 800-61r3", 1, "Dans le cycle classique de réponse à incident, quelle phase vient juste après la détection et l'analyse ?",
+        ["Le confinement, l'éradication et la restauration", "La préparation et le durcissement des systèmes", "Le retour d'expérience et l'amélioration", "La notification aux autorités et aux clients"],
+        "Préparation, détection et analyse, confinement-éradication-restauration, puis retour d'expérience. La révision 3 du NIST (2025) range ces étapes dans les fonctions du CSF 2.0 sans changer leur enchaînement. La notification est une obligation menée en parallèle, pas une phase."],
+      ["Triage et priorisation", 2, "Deux alertes arrivent en même temps : un PowerShell encodé exécuté sur le poste d'un comptable, et un scan de ports bloqué par le pare-feu externe. Laquelle traites-tu d'abord ?",
+        ["Le PowerShell encodé : une exécution a eu lieu sur un poste interne", "Le scan de ports : il annonce probablement une attaque imminente", "La première arrivée dans la file, pour respecter l'ordre des tickets", "Aucune des deux : ce sont des événements trop fréquents pour agir"],
+        "La priorité dépend de ce qui s'est réellement passé et de l'actif touché. Un scan bloqué depuis Internet est un bruit de fond quotidien ; une commande encodée exécutée sur un poste est peut-être déjà une compromission."],
+      ["SLA, MTTD, MTTR", 2, "Une intrusion débute le lundi à 9 h, l'alerte est levée le mercredi à 9 h et l'incident est clos le jeudi à 9 h. Que vaut le délai de détection de cet incident ?",
+        ["48 heures", "24 heures", "72 heures", "96 heures"],
+        "Le délai de détection va du début de l'intrusion à l'alerte : 48 h. De l'alerte à la clôture, il s'écoule 24 h, le délai de réponse. MTTD et MTTR sont les moyennes de ces délais sur l'ensemble des incidents."],
+      ["Playbooks et SOAR", 2, "Qu'est-ce qui distingue un SOAR d'un SIEM ?",
+        ["Le SOAR automatise les actions de réponse prévues par les playbooks", "Le SOAR collecte et indexe les journaux pour y rechercher des menaces", "Le SOAR remplace l'EDR en bloquant les processus sur les postes", "Le SOAR est la version cloud d'un SIEM, avec les mêmes fonctions"],
+        "Le SIEM collecte, corrèle et alerte. Le SOAR enchaîne les actions : enrichir une alerte, ouvrir un ticket, isoler un poste via l'EDR, bloquer un domaine. Il exécute des playbooks, souvent avec une validation humaine pour les actions sensibles."],
+      ["Niveaux N1/N2/N3", 2, "Un analyste N1 confirme qu'un poste communique avec un serveur de commande connu. Quelle est la bonne suite ?",
+        ["Escalader au N2 avec un ticket complet, en suivant le playbook", "Réinstaller lui-même le poste pour gagner du temps", "Clore le ticket : l'antivirus finira par nettoyer le poste", "Prévenir l'utilisateur et lui demander de changer son mot de passe"],
+        "Le N1 qualifie et escalade ; l'investigation et les décisions de remédiation reviennent au N2 ou au CSIRT. Réinstaller détruit les preuves, et prévenir l'utilisateur sans coordination peut alerter l'attaquant. Si le playbook le prévoit, le N1 déclenche l'isolement réseau du poste."],
+      ["Triage et priorisation", 3, "L'EDR remonte une alerte de sévérité « moyenne » sur un contrôleur de domaine, et une alerte « haute » sur une VM de test isolée. Comment priorises-tu ?",
+        ["Le contrôleur de domaine : sa criticité compte autant que la sévérité", "La VM de test d'abord : on suit toujours la sévérité calculée par l'outil", "Les deux en parallèle, avec le même niveau d'urgence pour chacune", "La VM de test, car une alerte haute engage le SLA le plus court"],
+        "Priorité = sévérité de l'alerte × criticité de l'actif. Un contrôleur de domaine compromis, c'est tout le SI ; une VM de test isolée, presque rien. Les SLA se définissent d'ailleurs à partir de cette priorité combinée, pas de la seule sévérité affichée par l'outil."],
+      ["Vrai/faux positif et faux négatif", 3, "Pour réduire la charge, l'équipe propose de supprimer toutes les règles qui ont produit plus de 90 % de faux positifs le mois dernier. Quel est le risque ?",
+        ["Créer des faux négatifs : de vraies attaques ne seraient plus vues", "Aucun : une règle aussi bruyante n'a jamais rien détecté de réel", "Saturer le SIEM, qui devra recalculer toutes ses corrélations", "Fausser le MTTR, qui baisserait artificiellement de moitié"],
+        "Une règle bruyante peut être la seule à couvrir une technique d'attaque. On la règle (exclusions ciblées, seuils, contexte) plutôt que de la supprimer, et on vérifie sa couverture ATT&CK avant toute désactivation."],
+    ],
+    open: [
+      {
+        question: "Une alerte signale un PowerShell encodé lancé par Word sur un poste. Décris ta démarche de triage, du premier regard à l'escalade.",
+        expectedPoints: [
+          "Comprendre la règle qui a déclenché l'alerte",
+          "Contexte : utilisateur, poste, criticité de l'actif",
+          "Arbre de processus et décodage de la commande",
+          "Réputation du domaine, de l'IP ou du hash contactés",
+          "Recherche du même e-mail ou de la même activité ailleurs",
+          "Verdict argumenté, ticket structuré et escalade selon le playbook",
+        ],
+      },
+      {
+        question: "Explique le cycle de réponse à incident du NIST en donnant, pour chaque phase, une action concrète face à un rançongiciel.",
+        expectedPoints: [
+          "Préparation : sauvegardes hors ligne testées, playbook, contacts de crise",
+          "Détection et analyse : alerte, patient zéro, étendue de la compromission",
+          "Confinement : isoler les machines, désactiver les comptes compromis",
+          "Éradication : supprimer la persistance, corriger la faille d'entrée",
+          "Restauration : remise en service depuis des sauvegardes saines, sous surveillance",
+          "Retour d'expérience : chronologie, causes, plan d'amélioration",
+        ],
+      },
+    ],
+    cards: [
+      { concept: "SOC, CSIRT, CERT", front: "SOC ou CSIRT ?", back: "SOC : supervision et détection en continu. CSIRT : réponse aux incidents (investigation, confinement, coordination)." },
+      { concept: "SOC, CSIRT, CERT", front: "Que sont les PDIS et les PRIS ?", back: "Des prestataires qualifiés par l'ANSSI : détection des incidents (PDIS, des SOC) et réponse aux incidents (PRIS)." },
+      { concept: "Niveaux N1/N2/N3", front: "Rôles des niveaux N1, N2 et N3 ?", back: "N1 : trie, qualifie, escalade. N2 : investigue et remédie. N3 : cas complexes, chasse aux menaces, amélioration des détections." },
+      { concept: "NIST SP 800-61r3", front: "Les phases du cycle de réponse à incident ?", back: "Préparation ; détection et analyse ; confinement, éradication et restauration ; retour d'expérience." },
+      { concept: "NIST SP 800-61r3", front: "Qu'apporte la révision 3 du NIST SP 800-61 ?", back: "Elle aligne la réponse à incident sur les six fonctions du CSF 2.0 : gouverner, identifier, protéger, détecter, répondre, restaurer." },
+      { concept: "Triage et priorisation", front: "Comment fixer la priorité d'une alerte ?", back: "Sévérité de l'alerte × criticité de l'actif touché. Une alerte moyenne sur un contrôleur de domaine passe devant une alerte haute sur une VM de test." },
+      { concept: "Vrai/faux positif et faux négatif", front: "Faux positif, vrai positif bénin, faux négatif ?", back: "Faux positif : la règle s'est trompée. Bénin : activité réelle mais légitime. Faux négatif : attaque réelle sans alerte, le pire cas." },
+      { concept: "SLA, MTTD, MTTR", front: "Que mesurent le MTTD et le MTTR ?", back: "MTTD : délai moyen entre le début d'un incident et sa détection. MTTR : délai moyen de réponse ou de résolution." },
+      { concept: "Playbooks et SOAR", front: "Playbook ou SOAR ?", back: "Le playbook décrit les étapes pour un type d'incident ; le SOAR les automatise (enrichissement, ticket, isolement), avec validation humaine pour les actions risquées." },
+    ],
+  },
+};
