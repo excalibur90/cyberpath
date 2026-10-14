@@ -2,9 +2,9 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { PRESETS, costOf, formatUsd } from "@/lib/pricing";
+import { PRESETS, callCost, formatUsd, type ApiUsage } from "@/lib/pricing";
 import { getSettings, getUsage, recordUsage } from "@/lib/store";
-import type { AITask, ChatMessage, Settings, UsageSummary } from "@/lib/types";
+import type { AITask, ChatMessage, Settings, UsageSummary, UsageTask } from "@/lib/types";
 
 export class AIError extends Error {}
 
@@ -32,12 +32,13 @@ export function claude() {
 
 // ───────────── Budget et suivi des dépenses ─────────────
 
-const monthOf = (iso: string) => iso.slice(0, 7);
+// Mois civil à l'heure du poste (et non en UTC) : le budget repart à zéro le 1er à minuit.
+const monthOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 
 export async function usageSummary(): Promise<UsageSummary> {
   const settings = await getSettings();
-  const month = monthOf(new Date().toISOString());
-  const entries = (await getUsage()).filter((e) => monthOf(e.at) === month);
+  const month = monthOf(new Date());
+  const entries = (await getUsage()).filter((e) => monthOf(new Date(e.at)) === month);
   const byTask: UsageSummary["byTask"] = {};
   for (const e of entries) {
     const t = (byTask[e.task] ??= { cost: 0, calls: 0 });
@@ -64,23 +65,13 @@ export async function checkBudget(settings: Settings, upcoming = 0) {
   }
 }
 
-interface UsageLike {
-  input_tokens: number;
-  output_tokens: number;
-  cache_read_input_tokens?: number | null;
-  cache_creation_input_tokens?: number | null;
-}
-
-/** Enregistre la dépense d'un appel. `factor` vaut 0,5 pour l'API Batch (moitié prix). */
-export async function track(task: AITask, model: string, usage: UsageLike, factor = 1) {
-  const u = {
-    input: usage.input_tokens,
-    output: usage.output_tokens,
-    cacheRead: usage.cache_read_input_tokens ?? 0,
-    cacheWrite: usage.cache_creation_input_tokens ?? 0,
-  };
-  const cost = costOf(model, u) * factor;
-  await recordUsage({ at: new Date().toISOString(), task, model, ...u, cost });
+/**
+ * Enregistre la dépense d'un appel : `requested` est le modèle demandé, `served` celui qui a répondu
+ * (différent si un filtre de sécurité a déclenché le repli). Voir callCost.
+ */
+export async function track(task: UsageTask, models: { requested: string; served: string }, usage: ApiUsage, estimated = false) {
+  const { tokens, cost } = callCost(usage, models);
+  await recordUsage({ at: new Date().toISOString(), task, model: models.served, ...tokens, cost, ...(estimated ? { estimated } : {}) });
   return cost;
 }
 
@@ -126,15 +117,33 @@ export async function* streamText(opts: {
       ...(CACHED_TASKS.includes(opts.task) ? { cache_control: { type: "ephemeral" as const } } : {}),
       ...fallbackParams(route.model),
     });
-    for await (const event of stream) {
-      if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-        yield event.delta.text;
+    let received = 0;
+    let settled = false;
+    try {
+      for await (const event of stream) {
+        if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+          received += event.delta.text.length;
+          yield event.delta.text;
+        }
+      }
+      const final = await stream.finalMessage();
+      settled = true;
+      await track(opts.task, { requested: route.model, served: final.model }, final.usage);
+      if (final.stop_reason === "refusal") yield REFUSAL_NOTE;
+      else if (final.stop_reason === "max_tokens") yield TRUNCATED_NOTE;
+    } catch (err) {
+      settled = true;
+      throw err;
+    } finally {
+      // Page quittée pendant la réponse : le flux est coupé avant la fin, mais ce qui a déjà été généré
+      // est facturé. L'entrée est connue dès le début du flux ; la sortie est estimée d'après le texte reçu
+      // (environ 3 caractères par token en français ; la réflexion du modèle, invisible, n'y est pas).
+      const partial = stream.currentMessage;
+      if (!settled && partial) {
+        const output = Math.max(partial.usage.output_tokens, Math.ceil(received / 3));
+        await track(opts.task, { requested: route.model, served: partial.model }, { ...partial.usage, output_tokens: output }, true);
       }
     }
-    const final = await stream.finalMessage();
-    await track(opts.task, final.model, final.usage);
-    if (final.stop_reason === "refusal") yield REFUSAL_NOTE;
-    else if (final.stop_reason === "max_tokens") yield TRUNCATED_NOTE;
   } catch (err) {
     yield `\n\n${ERROR_MARK} ${describeError(err, settings)}`;
   }
@@ -210,7 +219,7 @@ export async function generateObject<T extends z.ZodType>(opts: {
       ...fallbackParams(route.model),
     });
     const final = await stream.finalMessage();
-    await track(opts.task, final.model, final.usage);
+    await track(opts.task, { requested: route.model, served: final.model }, final.usage);
     if (final.stop_reason === "refusal") throw new AIError("Le modèle a refusé de générer ce contenu (filtre de sécurité). Réessaie.");
     if (final.stop_reason === "max_tokens") throw new AIError("La réponse du modèle a été tronquée. Réessaie.");
     const text = final.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");

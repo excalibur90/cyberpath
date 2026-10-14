@@ -18,12 +18,13 @@ export async function POST(req: Request) {
 
   const started = Date.now();
   try {
+    const model = "claude-haiku-5-5";
     const res = await claude().messages.create({
-      model: "claude-haiku-5-5",
+      model,
       max_tokens: 16,
       messages: [{ role: "user", content: "Réponds uniquement : OK" }],
     });
-    await track("grade", res.model, res.usage);
+    await track("test", { requested: model, served: res.model }, res.usage);
     const seconds = ((Date.now() - started) / 1000).toFixed(1).replace(".", ",");
     return Response.json({ provider: "claude", ok: true, message: `Connexion à Claude réussie : réponse en ${seconds} s.` });
   } catch (err) {

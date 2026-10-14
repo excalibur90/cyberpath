@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useProgress } from "@/components/ProgressProvider";
 import { PageHeader, btn } from "@/components/ui";
-import { MODEL_LABEL, PRESETS, TASK_FREQUENCY, TASK_LABEL, estimateCost, formatUsd } from "@/lib/pricing";
-import type { AITask, Preset, Progress, Settings, UsageSummary } from "@/lib/types";
+import { MODEL_LABEL, PRESETS, TASK_FREQUENCY, TASK_LABEL, USAGE_LABEL, estimateCost, formatUsd } from "@/lib/pricing";
+import type { AITask, Preset, Progress, Settings, UsageSummary, UsageTask } from "@/lib/types";
 
 const field = "mt-1.5 w-full rounded-md border border-border bg-bg px-3 py-2 text-sm text-text outline-none focus:border-text";
 const TASKS: AITask[] = ["tutor", "grade", "advisor", "bank"];
@@ -23,16 +23,20 @@ export default function SettingsPage() {
   const fileInput = useRef<HTMLInputElement>(null);
   const settings = draft ?? saved;
 
-  const loadStatus = useCallback(() => {
-    fetch("/api/ai/status")
-      .then((r) => r.json())
-      .then(setStatus)
-      .catch(() => setStatus({ ok: false, message: "Impossible de vérifier le fournisseur." }));
+  const loadUsage = useCallback(() => {
     fetch("/api/usage")
       .then((r) => r.json())
       .then(setUsage)
       .catch(() => {});
   }, []);
+
+  const loadStatus = useCallback(() => {
+    fetch("/api/ai/status")
+      .then((r) => r.json())
+      .then(setStatus)
+      .catch(() => setStatus({ ok: false, message: "Impossible de vérifier le fournisseur." }));
+    loadUsage();
+  }, [loadUsage]);
 
   useEffect(() => {
     loadStatus();
@@ -112,7 +116,9 @@ export default function SettingsPage() {
               fetch("/api/ai/status", { method: "POST" })
                 .then((r) => r.json())
                 .then(setStatus)
-                .catch(() => setStatus({ ok: false, message: "Le test n'a pas pu être lancé." }));
+                .catch(() => setStatus({ ok: false, message: "Le test n'a pas pu être lancé." }))
+                // Le test réel est facturé (quelques millièmes de centime) : la dépense affichée est mise à jour.
+                .finally(loadUsage);
             }}
             disabled={!status}
             className="text-text underline decoration-border underline-offset-4 hover:decoration-text disabled:opacity-40"
@@ -201,13 +207,13 @@ export default function SettingsPage() {
                 </div>
                 <p className="mt-2 text-xs text-muted">
                   {usage.calls} appel(s) ce mois. Au-delà du budget, les appels sont bloqués (tu peux passer sur Ollama).
-                  {usage.cacheReadTokens > 0 && ` Cache de prompt : ${usage.cacheReadTokens.toLocaleString("fr-FR")} tokens relus à 10 % du prix.`}
+                  {usage.cacheReadTokens > 0 && ` Cache de prompt : ${usage.cacheReadTokens.toLocaleString("fr-FR")} tokens relus à 5 ou 10 % du prix normal.`}
                 </p>
                 {Object.keys(usage.byTask).length > 0 && (
                   <ul className="mt-4 flex flex-col gap-1 text-sm">
-                    {(Object.entries(usage.byTask) as [AITask, { cost: number; calls: number }][]).map(([t, v]) => (
+                    {(Object.entries(usage.byTask) as [UsageTask, { cost: number; calls: number }][]).map(([t, v]) => (
                       <li key={t} className="flex justify-between gap-3">
-                        <span>{TASK_LABEL[t]}</span>
+                        <span>{USAGE_LABEL[t]}</span>
                         <span className="tabular-nums text-muted">
                           {formatUsd(v.cost)} · {v.calls} appel(s)
                         </span>

@@ -259,6 +259,8 @@ export type Provider = "claude" | "ollama";
 export type Preset = "eco" | "equilibre" | "qualite";
 export type Effort = "low" | "medium" | "high";
 export type AITask = "tutor" | "grade" | "advisor" | "bank";
+/** Ce qui peut coûter : les usages de l'IA, plus le test de connexion des paramètres. */
+export type UsageTask = AITask | "test";
 
 export interface Settings {
   provider: Provider;
@@ -314,13 +316,15 @@ export interface Grade {
 
 export interface UsageEntry {
   at: string;
-  task: AITask;
+  task: UsageTask;
   model: string;
   input: number;
   output: number;
   cacheRead: number;
   cacheWrite: number;
   cost: number;
+  /** Réponse interrompue avant la fin : sortie estimée d'après le texte reçu. */
+  estimated?: boolean;
 }
 
 export interface UsageSummary {
@@ -328,7 +332,7 @@ export interface UsageSummary {
   total: number;
   budget: number;
   calls: number;
-  byTask: Partial<Record<AITask, { cost: number; calls: number }>>;
+  byTask: Partial<Record<UsageTask, { cost: number; calls: number }>>;
   cacheReadTokens: number;
 }
 
