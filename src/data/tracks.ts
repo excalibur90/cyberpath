@@ -291,14 +291,19 @@ const fondamentaux: Track = {
   ],
   certPath: [
     {
-      title: "Valider le socle",
-      note: "Une seule suffit. Security+ est la plus reconnue. Avec un budget serré, combine SecNumacadémie (gratuit) et une certification pratique plus tard.",
+      title: "Ta cible : Security+",
+      note: "La référence internationale du socle, citée dans plus de 70 000 offres par an aux États-Unis. ISC2 CC et SecNumacadémie ne sont que des alternatives à petit budget.",
       certIds: ["security-plus", "isc2-cc", "secnumacademie"],
     },
     {
       title: "Option réseau",
-      note: "Seulement si tu vises un poste orienté réseau.",
-      certIds: ["network-plus"],
+      note: "Seulement si tu vises un poste orienté réseau ou industriel : CCNA, la plus reconnue au monde, ou Network+.",
+      certIds: ["ccna", "network-plus"],
+    },
+    {
+      title: "Vers l'écosystème ISC2",
+      note: "Un pas vers le CISSP ; ton master peut compter comme année d'expérience.",
+      certIds: ["sscp"],
     },
   ],
 };
@@ -565,9 +570,9 @@ const soc: Track = {
   ],
   certPath: [
     {
-      title: "Première preuve pratique",
-      note: "Commence par SAL1 si tu veux une progression très guidée, ou directement par BTL1.",
-      certIds: ["thm-sal1", "btl1"],
+      title: "Ta cible : BTL1",
+      note: "La preuve pratique la plus connue des recruteurs SOC. SAL1 si tu veux une progression plus guidée avant.",
+      certIds: ["btl1", "thm-sal1"],
     },
     {
       title: "Compétence SIEM",
@@ -576,13 +581,13 @@ const soc: Track = {
     },
     {
       title: "Se démarquer",
-      note: "CDSA pour la profondeur technique. CySA+ si un employeur la demande.",
-      certIds: ["htb-cdsa", "cysa-plus"],
+      note: "Une seule, selon ton budget : CCD ou CDSA pour la pratique, OSDA pour la marque OffSec, CySA+ si un employeur la demande.",
+      certIds: ["ccd", "htb-cdsa", "osda", "cysa-plus"],
     },
     {
-      title: "Plus tard, financée par l'employeur",
-      note: "Prestige élevé, coût élevé.",
-      certIds: ["gcih"],
+      title: "Spécialisation N2 et N3",
+      note: "GIAC selon ta spécialité, souvent financées par l'employeur (999 $ l'examen seul). BTL2 prolonge BTL1.",
+      certIds: ["gcih", "gcfa", "gcia", "btl2", "grem"],
     },
   ],
 };
@@ -791,19 +796,24 @@ const grc: Track = {
   ],
   certPath: [
     {
-      title: "Socle méthodologique",
-      note: "Apprends ISO 27001 et EBIOS ici, puis certifie quand un financement est possible (stage, alternance, CPF, OPCO).",
+      title: "Ta cible : ISO 27001 Lead Implementer",
+      note: "Reconnue dans tous les pays qui appliquent la norme. Lead Auditor si tu vises l'audit. Certifie quand un financement est possible (stage, alternance, CPF, OPCO).",
       certIds: ["iso27001-li", "iso27001-la"],
     },
     {
-      title: "Spécialité française",
-      note: "Très différenciante pour le secteur public, la défense et NIS2.",
-      certIds: ["ebios-rm"],
+      title: "Risques et continuité",
+      note: "EBIOS RM pour la France (secteur public, défense, NIS 2), ISO 27005 pour l'international, ISO 22301 pour la résilience (DORA).",
+      certIds: ["ebios-rm", "iso27005", "iso22301-li"],
+    },
+    {
+      title: "Une spécialité qui différencie",
+      note: "Protection des données (CIPP/E) ou gouvernance de l'IA (ISO 42001), selon le secteur visé.",
+      certIds: ["cipp-e", "iso42001-li"],
     },
     {
       title: "Objectif de carrière (3 à 5 ans)",
-      note: "Statut Associate possible pour le CISSP avant d'avoir l'expérience.",
-      certIds: ["cissp", "cism"],
+      note: "CISA pour l'audit, CRISC pour le risque, CISM et CISSP pour piloter. L'examen se passe avant d'avoir toute l'expérience.",
+      certIds: ["cisa", "crisc", "cism", "cissp"],
     },
   ],
 };
@@ -992,9 +1002,14 @@ const cloud: Track = {
       certIds: ["sc-900", "aws-ccp"],
     },
     {
-      title: "Spécialisation technique",
-      note: "SC-500 pour Microsoft (fréquent en France), AWS Security Specialty pour AWS.",
-      certIds: ["sc-500", "aws-security"],
+      title: "Ta cible : AWS Security Specialty",
+      note: "AWS est le premier cloud mondial. SC-500 si les entreprises visées sont sur Azure, Google Cloud Security Engineer pour la tech et la data.",
+      certIds: ["aws-security", "sc-500", "gcp-pcse"],
+    },
+    {
+      title: "Conteneurs",
+      note: "La sécurité Kubernetes, entièrement pratique (après la CKA).",
+      certIds: ["cks"],
     },
     {
       title: "Pont GRC ↔ cloud",

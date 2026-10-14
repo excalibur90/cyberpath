@@ -1,5 +1,5 @@
 import "server-only";
-import { certifications } from "@/data/certifications";
+import { certifications, flagships } from "@/data/certifications";
 import { tracks } from "@/data/tracks";
 import { buildPlan, conceptKey } from "@/lib/learning";
 import { LEVEL_LABEL, type Module, type Progress, type Track } from "@/lib/types";
@@ -138,8 +138,11 @@ export function advisorSystem(p: Progress) {
   const catalog = certifications
     .map(
       (c) =>
-        `- ${c.name} (${c.vendor}) | parcours : ${c.tracks.join(", ")} | prix : ${c.priceDisplay} | format : ${c.format} | prérequis : ${c.prerequisites} | reconnaissance France ${c.recognitionFr}/5, international ${c.recognitionIntl}/5, pratique ${c.handsOn}/5${c.status ? ` | statut : ${c.status}` : ""}`,
+        `- ${c.name} (${c.vendor}) | parcours : ${c.tracks.join(", ")} | prix : ${c.priceDisplay} | format : ${c.format} | prérequis : ${c.prerequisites} | demande sur le marché ${c.demand}/5, reconnaissance internationale ${c.recognitionIntl}/5, France ${c.recognitionFr}/5, pratique ${c.handsOn}/5${c.status ? ` | statut : ${c.status}` : ""}`,
     )
+    .join("\n");
+  const targets = flagships
+    .map((f) => `- parcours ${f.trackId} : cible ${f.certId}${f.alternative ? ` (ou ${f.alternative.certId} ${f.alternative.when})` : ""}, puis ${f.horizon.certId}`)
     .join("\n");
 
   return `${BASE}
@@ -149,11 +152,15 @@ Tu joues ici le rôle de conseiller en certifications et en orientation de carri
 Catalogue de référence (prix relevés en octobre 2026, à faire vérifier sur les sites officiels avant achat) :
 ${catalog}
 
+Certification cible de chaque parcours :
+${targets}
+
 Règles :
 - Appuie tes recommandations sur ce catalogue et sur la progression réelle de l'élève.
 - Propose un ordre concret, avec le budget et le temps de préparation.
 - Rappelle que les prix doivent être vérifiés sur le site officiel avant achat.
-- Tiens compte du marché de l'emploi français.
+- Tiens compte du marché de l'emploi international, pas seulement français, et de la demande réelle dans les offres.
+- Évite l'éparpillement : deux ou trois certifications cohérentes avec le métier visé, en partant de la cible du parcours.
 - Sois honnête : si une certification n'est pas utile maintenant, dis-le.
 - 300 mots au maximum, sauf demande explicite.
 

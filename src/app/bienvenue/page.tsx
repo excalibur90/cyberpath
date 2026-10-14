@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useProgress } from "@/components/ProgressProvider";
 import { btn } from "@/components/ui";
-import { certifications } from "@/data/certifications";
+import { certifications, flagships } from "@/data/certifications";
 import { getTrack } from "@/data/tracks";
 import type { Goal, Profile } from "@/lib/types";
 
@@ -44,12 +44,18 @@ export default function WelcomePage() {
       certBudgetEur: budget,
       startedAt: progress.profile?.startedAt ?? new Date().toISOString(),
     };
-    // Première certification conseillée : la mieux reconnue de la première étape du parcours visé, dans le budget.
+    // Première certification conseillée : la cible du parcours visé si elle tient dans le budget,
+    // sinon la mieux reconnue à l'international de la première étape du parcours.
     const trackId = goal === "explorer" ? "fondamentaux" : goal;
-    const first = getTrack(trackId)!
-      .certPath[0].certIds.map((id) => certifications.find((c) => c.id === id)!)
-      .filter((c) => c.priceUsd * 0.92 <= Math.max(budget, 1) || c.priceUsd === 0)
-      .sort((a, b) => b.recognitionFr - a.recognitionFr)[0];
+    const inBudget = (c: (typeof certifications)[number]) => c.priceUsd * 0.92 <= Math.max(budget, 1) || c.priceUsd === 0;
+    const target = certifications.find((c) => c.id === flagships.find((f) => f.trackId === trackId)?.certId);
+    const first =
+      target && inBudget(target)
+        ? target
+        : getTrack(trackId)!
+            .certPath[0].certIds.map((id) => certifications.find((c) => c.id === id)!)
+            .filter(inBudget)
+            .sort((a, b) => b.recognitionIntl + b.demand - (a.recognitionIntl + a.demand))[0];
     update((p) => ({
       ...p,
       profile,

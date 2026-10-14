@@ -84,6 +84,8 @@ export interface Certification {
   recognitionIntl: number;
   handsOn: number;
   difficulty: number;
+  /** Présence dans les offres d'emploi, tous pays confondus (1 à 5, appréciation indicative). */
+  demand: number;
   why: string;
   forWhom: string;
   pros: string[];

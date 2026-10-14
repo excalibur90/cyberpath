@@ -7,9 +7,10 @@ import { ChatPanel } from "@/components/ChatPanel";
 import { GoalButton } from "@/components/GoalButton";
 import { useProgress } from "@/components/ProgressProvider";
 import { ProgressBar, SectionTitle, btn } from "@/components/ui";
-import { PRICES_CHECKED_ON, budgetTips, certifications, comparisons } from "@/data/certifications";
+import { Bar, TrackIcon, trackVars } from "@/components/visual";
+import { PRICES_CHECKED_ON, budgetTips, certifications, comparisons, flagships, market } from "@/data/certifications";
 import { getExam } from "@/data/exams";
-import { tracks } from "@/data/tracks";
+import { getTrack, tracks } from "@/data/tracks";
 import { CERT_LEVEL_LABEL, EXAM_FORMAT_LABEL, type CertLevel, type Certification } from "@/lib/types";
 
 const BUDGETS = [
@@ -21,11 +22,15 @@ const BUDGETS = [
 ];
 
 const SORTS = {
+  demand: { label: "Trier par demande sur le marché", fn: (a: Certification, b: Certification) => b.demand - a.demand || b.recognitionIntl - a.recognitionIntl },
   level: { label: "Trier par niveau", fn: (a: Certification, b: Certification) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] },
   price: { label: "Trier par prix", fn: (a: Certification, b: Certification) => a.priceUsd - b.priceUsd },
+  intl: { label: "Trier par reconnaissance internationale", fn: (a: Certification, b: Certification) => b.recognitionIntl - a.recognitionIntl },
   fr: { label: "Trier par reconnaissance en France", fn: (a: Certification, b: Certification) => b.recognitionFr - a.recognitionFr },
   handsOn: { label: "Trier par côté pratique", fn: (a: Certification, b: Certification) => b.handsOn - a.handsOn },
 };
+
+const certById = (id: string) => certifications.find((c) => c.id === id)!;
 const LEVEL_ORDER: Record<CertLevel, number> = { entree: 0, intermediaire: 1, avance: 2, expert: 3 };
 
 /** Couleur par niveau de certification, du plus accessible au plus exigeant. */
@@ -58,7 +63,7 @@ export function CertCatalog() {
   const [level, setLevel] = useState<"all" | CertLevel>("all");
   const [budget, setBudget] = useState(Infinity);
   const [practicalOnly, setPracticalOnly] = useState(false);
-  const [sort, setSort] = useState<keyof typeof SORTS>("level");
+  const [sort, setSort] = useState<keyof typeof SORTS>("demand");
   const [compare, setCompare] = useState<string[]>([]);
 
   const list = useMemo(
@@ -80,6 +85,57 @@ export function CertCatalog() {
 
   return (
     <div className="flex flex-col gap-20">
+      <section>
+        <SectionTitle>Ta cible, parcours par parcours</SectionTitle>
+        <p className="mb-6 max-w-2xl text-sm text-muted">
+          Une certification à viser par parcours, reconnue à l&apos;international, et l&apos;objectif de carrière qui vient ensuite.
+        </p>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {flagships.map((f) => {
+            const t = getTrack(f.trackId)!;
+            const c = certById(f.certId);
+            const alt = f.alternative && certById(f.alternative.certId);
+            const next = certById(f.horizon.certId);
+            const done = t.modules.filter((m) => progress.modules[m.id]?.status === "valide").length;
+            return (
+              <li key={f.trackId} style={trackVars(t.id)} className="flex flex-col rounded-2xl border border-border p-5 transition-colors hover:border-[var(--tc)]">
+                <div className="flex items-center gap-3">
+                  <TrackIcon trackId={t.id} size={32} />
+                  <p className="text-xs text-muted">{t.title.split(" –")[0]}</p>
+                </div>
+                <Link href={`/certifications/${c.id}`} className="mt-3 text-lg font-semibold leading-snug tracking-tight hover:text-[var(--tc)]">
+                  {c.name}
+                </Link>
+                <p className="mt-1 text-xs text-muted">
+                  {c.priceDisplay} · préparation {c.prepWeeks}
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-muted">{f.why}</p>
+                {alt && (
+                  <p className="mt-2 text-xs text-muted">
+                    Alternative :{" "}
+                    <Link href={`/certifications/${alt.id}`} className={link}>{alt.name}</Link>, {f.alternative!.when}.
+                  </p>
+                )}
+                <div className="mt-4 border-t border-border pt-3 text-xs">
+                  <p>
+                    <span className="text-muted">Ensuite : </span>
+                    <Link href={`/certifications/${next.id}`} className={link}>{next.name}</Link>
+                  </p>
+                  <p className="mt-1 leading-relaxed text-muted">{f.horizon.why}</p>
+                </div>
+                <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-4 text-xs">
+                  <span className="flex min-w-36 flex-1 flex-col gap-1.5 text-muted">
+                    {done}/{t.modules.length} modules du parcours validés
+                    <Bar value={(done / t.modules.length) * 100} color="var(--tc)" />
+                  </span>
+                  <GoalButton certId={c.id} compact />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
       {goals.length > 0 && (
         <section>
           <SectionTitle>Mes objectifs</SectionTitle>
@@ -163,12 +219,20 @@ export function CertCatalog() {
                     </div>
                     <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted">
                       <span className="font-medium text-[var(--lc)]">{CERT_LEVEL_LABEL[c.level]}</span>· {c.vendor} · {EXAM_FORMAT_LABEL[c.format]}
+                      {flagships
+                        .filter((f) => f.certId === c.id)
+                        .map((f) => (
+                          <span key={f.trackId} style={trackVars(f.trackId)} className="rounded-full bg-[color-mix(in_oklab,var(--tc)_14%,transparent)] px-2 py-0.5 font-medium text-[var(--tc)]">
+                            Cible {getTrack(f.trackId)!.title.split(" –")[0]}
+                          </span>
+                        ))}
                     </p>
                     <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted">{c.why}</p>
                     {c.status && <p className="mt-2 text-xs text-warning">{c.status}</p>}
                     <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs">
-                      <Meter value={c.recognitionFr} label="France" />
+                      <Meter value={c.demand} label="Demande" />
                       <Meter value={c.recognitionIntl} label="International" />
+                      <Meter value={c.recognitionFr} label="France" />
                       <Meter value={c.handsOn} label="Pratique" />
                     </div>
                     <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-3 text-xs text-muted">
@@ -201,6 +265,8 @@ export function CertCatalog() {
       </section>
 
       {compared.length >= 2 && <CompareTable certs={compared} onClear={() => setCompare([])} />}
+
+      <MarketSection />
 
       <section>
         <SectionTitle>Analyses comparatives</SectionTitle>
@@ -275,6 +341,87 @@ export function CertCatalog() {
   );
 }
 
+/** Ce que demande le marché, à l'international : classement des offres, tendances, métiers du référentiel européen. */
+function MarketSection() {
+  const max = Math.max(...market.ranking.map((r) => r.offers));
+  return (
+    <section>
+      <SectionTitle>Le marché</SectionTitle>
+      <p className="mb-8 max-w-2xl text-sm text-muted">
+        Ce que demandent vraiment les offres, au-delà de la France. Relevé en {market.checkedOn} ; les sources sont en bas de section.
+      </p>
+
+      <div className="max-w-2xl">
+        <h3 className="text-sm font-medium">Les certifications les plus citées dans les offres</h3>
+        <ul className="mt-4 flex flex-col gap-3">
+          {market.ranking.map((r) => (
+            <li key={r.label} className="grid grid-cols-[8.5rem_1fr_4.5rem] items-center gap-3 text-sm sm:grid-cols-[11rem_1fr_5rem]">
+              {r.certId ? (
+                <Link href={`/certifications/${r.certId}`} className="truncate hover:text-accent">{r.label}</Link>
+              ) : (
+                <span className="truncate">{r.label}</span>
+              )}
+              <Bar value={(r.offers / max) * 100} />
+              <span className="text-right tabular-nums text-muted">{r.offers.toLocaleString("fr-FR")}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-xs leading-relaxed text-muted">{market.rankingNote}</p>
+      </div>
+
+      <div className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2">
+        {market.sections.map((s) => (
+          <div key={s.title}>
+            <h3 className="text-sm font-medium">{s.title}</h3>
+            {s.intro && <p className="mt-1 text-sm text-muted">{s.intro}</p>}
+            <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-sm leading-relaxed marker:text-muted">
+              {s.points.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-12">
+        <h3 className="text-sm font-medium">Les métiers, selon le référentiel européen</h3>
+        <p className="mt-1 max-w-2xl text-sm text-muted">
+          L&apos;ENISA décrit 12 profils de métiers communs à toute l&apos;Europe (ECSF). Ceux auxquels préparent tes parcours :
+        </p>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+          {market.roles.map((r) => {
+            const t = getTrack(r.trackId)!;
+            return (
+              <li key={r.trackId} style={trackVars(t.id)} className="rounded-2xl border border-border p-4">
+                <div className="flex items-center gap-2.5">
+                  <TrackIcon trackId={t.id} size={28} />
+                  <p className="text-sm font-medium">{t.title.split(" –")[0]}</p>
+                </div>
+                <ul className="mt-3 flex flex-col gap-1 text-sm text-muted">
+                  {r.profiles.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <p className="mt-10 text-xs leading-relaxed text-muted">
+        Sources :{" "}
+        {market.sources.map((s, i) => (
+          <span key={s.url}>
+            {i > 0 && " · "}
+            <a href={s.url} target="_blank" rel="noopener noreferrer" className={link}>{s.label}</a>
+          </span>
+        ))}
+        . Les notes « Demande » du catalogue sont des appréciations indicatives fondées sur ces données.
+      </p>
+    </section>
+  );
+}
+
 function CompareTable({ certs, onClear }: { certs: Certification[]; onClear: () => void }) {
   const rows: { label: string; render: (c: Certification) => React.ReactNode }[] = [
     { label: "Éditeur", render: (c) => c.vendor },
@@ -285,8 +432,9 @@ function CompareTable({ certs, onClear }: { certs: Certification[]; onClear: () 
     { label: "Prérequis", render: (c) => c.prerequisites },
     { label: "Renouvellement", render: (c) => c.renewal },
     { label: "Préparation", render: (c) => c.prepWeeks },
-    { label: "Reconnaissance France", render: (c) => `${c.recognitionFr}/5` },
+    { label: "Demande sur le marché", render: (c) => `${c.demand}/5` },
     { label: "Reconnaissance internationale", render: (c) => `${c.recognitionIntl}/5` },
+    { label: "Reconnaissance France", render: (c) => `${c.recognitionFr}/5` },
     { label: "Côté pratique", render: (c) => `${c.handsOn}/5` },
     { label: "Difficulté", render: (c) => `${c.difficulty}/5` },
     { label: "Pour qui", render: (c) => c.forWhom },

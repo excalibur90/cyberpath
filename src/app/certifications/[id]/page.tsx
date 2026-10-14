@@ -4,8 +4,8 @@ import { Suspense } from "react";
 import { ExamLink } from "@/components/ExamLink";
 import { GoalButton } from "@/components/GoalButton";
 import { Rating, SectionTitle, btn } from "@/components/ui";
-import { PRICES_CHECKED_ON, certifications, comparisons } from "@/data/certifications";
-import { tracks } from "@/data/tracks";
+import { PRICES_CHECKED_ON, certifications, comparisons, flagships } from "@/data/certifications";
+import { getTrack, tracks } from "@/data/tracks";
 import { CERT_LEVEL_LABEL, EXAM_FORMAT_LABEL } from "@/lib/types";
 
 export function generateStaticParams() {
@@ -27,6 +27,7 @@ async function Content({ params }: Pick<Props, "params">) {
   const c = certifications.find((x) => x.id === id);
   if (!c) notFound();
   const related = comparisons.filter((cmp) => cmp.certIds.includes(c.id));
+  const flagship = flagships.find((f) => f.certId === c.id);
   const relatedTracks = tracks.filter((t) => c.tracks.includes(t.id));
 
   const facts = [
@@ -59,6 +60,13 @@ async function Content({ params }: Pick<Props, "params">) {
         </div>
       </header>
 
+      {flagship && (
+        <p className="mb-10 border-l-2 border-accent pl-3 text-sm leading-relaxed">
+          <span className="font-medium">Cible du parcours {getTrack(flagship.trackId)!.title.split(" –")[0]}. </span>
+          <span className="text-muted">{flagship.why}</span>
+        </p>
+      )}
+
       {c.status && <p className="mb-10 border-l-2 border-warning pl-3 text-sm text-muted">{c.status}</p>}
 
       <section className="mb-14 grid gap-10 sm:grid-cols-2">
@@ -68,8 +76,9 @@ async function Content({ params }: Pick<Props, "params">) {
           <p className="mt-2 text-sm leading-relaxed text-muted">{c.priceNote}</p>
         </div>
         <div className="flex flex-col gap-2.5 self-start">
-          <Rating value={c.recognitionFr} label="Reconnaissance en France" />
+          <Rating value={c.demand} label="Demande sur le marché" />
           <Rating value={c.recognitionIntl} label="Reconnaissance internationale" />
+          <Rating value={c.recognitionFr} label="Reconnaissance en France" />
           <Rating value={c.handsOn} label="Côté pratique" />
           <Rating value={c.difficulty} label="Difficulté" />
         </div>
