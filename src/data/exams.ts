@@ -14,7 +14,7 @@ export const exams: ExamDef[] = [
       { name: "Concepts généraux de sécurité", weight: 12, modules: ["fd-menaces", "fd-crypto", "fd-iam"] },
       { name: "Menaces, vulnérabilités et mesures", weight: 22, modules: ["fd-web", "soc-phishing", "soc-malware", "fd-veille"] },
       { name: "Architecture de sécurité", weight: 18, modules: ["fd-reseau", "fd-protocoles", "cl-bases", "cl-reseau-donnees"] },
-      { name: "Opérations de sécurité", weight: 28, modules: ["soc-logs", "soc-siem", "soc-role", "soc-edr", "fd-windows-ad", "fd-linux"] },
+      { name: "Opérations de sécurité", weight: 28, modules: ["soc-logs", "soc-siem", "soc-role", "soc-edr", "fd-windows-ad", "fd-linux", "grc-donnees"] },
       { name: "Gestion et supervision du programme", weight: 20, modules: ["grc-gouvernance", "grc-risques", "grc-reglementation", "grc-audit", "grc-tiers"] },
     ],
   },
@@ -28,7 +28,7 @@ export const exams: ExamDef[] = [
       { name: "Continuité et réponse à incident", weight: 10, modules: ["grc-continuite", "soc-role"] },
       { name: "Contrôles d'accès", weight: 22, modules: ["fd-iam", "cl-iam", "fd-windows-ad"] },
       { name: "Sécurité des réseaux", weight: 24, modules: ["fd-reseau", "fd-protocoles", "soc-reseau"] },
-      { name: "Opérations de sécurité", weight: 18, modules: ["fd-crypto", "soc-logs", "grc-tiers"] },
+      { name: "Opérations de sécurité", weight: 18, modules: ["fd-crypto", "soc-logs", "grc-tiers", "grc-donnees"] },
     ],
   },
   {
@@ -63,7 +63,7 @@ export const exams: ExamDef[] = [
     domains: [
       { name: "Principes et exigences du SMSI", weight: 35, modules: ["grc-iso27001", "grc-gouvernance"] },
       { name: "Appréciation et traitement des risques", weight: 25, modules: ["grc-risques"] },
-      { name: "Mesures de sécurité et continuité", weight: 20, modules: ["grc-continuite", "grc-tiers"] },
+      { name: "Mesures de sécurité et continuité", weight: 20, modules: ["grc-continuite", "grc-tiers", "grc-donnees"] },
       { name: "Surveillance, audit et amélioration", weight: 20, modules: ["grc-audit", "grc-reglementation"] },
     ],
   },
@@ -85,7 +85,7 @@ export const exams: ExamDef[] = [
     passPercent: 70,
     domains: [
       { name: "Sécurité et gestion des risques", weight: 16, modules: ["grc-gouvernance", "grc-risques", "grc-reglementation"] },
-      { name: "Sécurité des actifs", weight: 10, modules: ["cl-reseau-donnees", "grc-tiers"] },
+      { name: "Sécurité des actifs", weight: 10, modules: ["grc-donnees", "cl-reseau-donnees", "grc-tiers"] },
       { name: "Architecture et ingénierie", weight: 13, modules: ["fd-crypto", "cl-bases", "fd-menaces"] },
       { name: "Sécurité des réseaux", weight: 13, modules: ["fd-reseau", "fd-protocoles"] },
       { name: "Gestion des identités et des accès", weight: 13, modules: ["fd-iam", "fd-windows-ad", "cl-iam"] },
@@ -128,7 +128,7 @@ export const exams: ExamDef[] = [
     domains: [
       { name: "Concepts et architecture du cloud", weight: 20, modules: ["cl-bases"] },
       { name: "Gouvernance, risques et conformité", weight: 25, modules: ["grc-risques", "grc-reglementation", "cl-posture"] },
-      { name: "Identités et données", weight: 25, modules: ["cl-iam", "cl-reseau-donnees"] },
+      { name: "Identités et données", weight: 25, modules: ["cl-iam", "cl-reseau-donnees", "grc-donnees"] },
       { name: "Sécurité des charges et opérations", weight: 30, modules: ["cl-conteneurs", "cl-detection"] },
     ],
   },

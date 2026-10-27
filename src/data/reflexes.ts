@@ -29,6 +29,7 @@ export const MODULE_REFLEX: Record<string, string[]> = {
   "grc-audit": ["Ajouter le point au programme d'audit ou de test d'intrusion.", "Vérifier les preuves de mise en œuvre des mesures."],
   "grc-continuite": ["Vérifier que les sauvegardes sont hors ligne et que leur restauration est testée.", "Réviser le PCA/PRA et la fiche réflexe de crise."],
   "grc-tiers": ["Interroger les prestataires concernés sur leur exposition.", "Vérifier les clauses de sécurité et le PAS des contrats."],
+  "grc-donnees": ["Vérifier que les supports sortis du parc ont été effacés ou détruits, avec un certificat.", "Contrôler les durées de conservation et purger les données échues, sauvegardes comprises."],
   "cl-bases": ["Vérifier si le service cloud cité est utilisé et dans quelle configuration.", "Relire le modèle de responsabilité partagée pour savoir qui doit agir."],
   "cl-iam": ["Auditer les rôles et clés d'accès, supprimer les clés longues durées.", "Rechercher dans les journaux les usages anormaux des identités."],
   "cl-reseau-donnees": ["Vérifier qu'aucun stockage n'est public et que le chiffrement est actif.", "Contrôler les secrets exposés et les faire tourner."],

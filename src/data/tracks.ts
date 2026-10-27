@@ -768,6 +768,36 @@ const grc: Track = {
       ],
     },
     {
+      id: "grc-donnees",
+      title: "Cycle de vie et effacement des données",
+      level: "intermediaire",
+      hours: 6,
+      summary: "Classer, ne garder que le nécessaire, puis effacer de façon irréversible et le prouver.",
+      objectives: [
+        "Placer les mesures de sécurité à chaque étape du cycle de vie de la donnée",
+        "Fixer des niveaux de classification et des durées de conservation",
+        "Choisir entre Clear, Purge et Destroy selon le NIST SP 800-88",
+        "Effacer correctement un disque dur, un SSD, un smartphone et des données dans le cloud",
+        "Encadrer une destruction par un prestataire et en conserver la preuve",
+      ],
+      concepts: [
+        "Cycle de vie de la donnée",
+        "Classification et marquage",
+        "Durées de conservation",
+        "Supprimer n'est pas effacer",
+        "NIST SP 800-88 : Clear, Purge, Destroy",
+        "HDD, SSD et appareils mobiles",
+        "Effacement cryptographique",
+        "Destruction physique et certificat",
+      ],
+      practice:
+        "Rédige la procédure de fin de vie du parc d'une PME (80 portables à SSD, 2 serveurs, 3 copieurs loués, des données sur AWS) : niveau d'effacement par support, outils, vérification, preuves conservées et clauses à prévoir avec le prestataire.",
+      resources: [
+        { label: "NIST SP 800-88 Rev. 2 – Guidelines for Media Sanitization", url: "https://csrc.nist.gov/pubs/sp/800/88/r2/final", kind: "doc", free: true },
+        { label: "CNIL – Encadrer la maintenance et la destruction des données", url: "https://www.cnil.fr/fr/securite-encadrer-la-maintenance-et-la-destruction-des-donnees", kind: "doc", free: true },
+      ],
+    },
+    {
       id: "grc-tiers",
       title: "Tiers, indicateurs et pilotage",
       level: "avance",

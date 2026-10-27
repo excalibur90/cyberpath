@@ -176,6 +176,7 @@ export const MODULE_RULES: { moduleId: string; pattern: RegExp }[] = [
   { moduleId: "grc-audit", pattern: /(\baudit|pentest|test d'intrusion|bug bounty|\bpassi\b)/i },
   { moduleId: "grc-continuite", pattern: /(continuité|business continuity|sauvegarde|backup|gestion de crise|crisis|disaster recovery|panne|outage)/i },
   { moduleId: "grc-tiers", pattern: /(sous-traitant|prestataire|supply chain|chaîne d'approvisionnement|third-party|fournisseur)/i },
+  { moduleId: "grc-donnees", pattern: /(effacement sécurisé|secure eras|(media|data) sanitization|destruction des données|data destruction|mise au rebut|durée de conservation|data retention|disques? revendus?|crypto-shredding)/i },
   { moduleId: "cl-bases", pattern: /(\bcloud\b|\bsaas\b|secnumcloud|souveraineté)/i },
   { moduleId: "cl-iam", pattern: /(\biam\b|entra|azure ad|access key|clé d'accès|access token|jeton d'accès)/i },
   { moduleId: "cl-reseau-donnees", pattern: /(bucket|\bs3\b|blob storage|fuite de données|data leak|data breach|base de données exposée|exposed database)/i },
