@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Signaler une faille de sécurité
+    url: https://github.com/excalibur90/cyberpath/security/advisories/new
+    about: Pour une vulnérabilité de l'application, utilise le signalement privé plutôt qu'une issue publique.
+  - name: Feuille de route
+    url: https://github.com/excalibur90/cyberpath/blob/master/ROADMAP.md
+    about: Tous les parcours, modules, objectifs et certifications conseillées.

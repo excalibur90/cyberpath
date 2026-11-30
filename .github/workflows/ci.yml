@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+# Le workflow n'a besoin que de lire le dépôt.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    name: Lint, contenu et compilation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Actions épinglées par empreinte de commit (et non par étiquette, qui peut être déplacée).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Équilibre des QCM
+        run: npm run check:qcm
+
+      - name: Feuille de route à jour
+        run: npm run docs:roadmap -- --check
+
+      - name: Compilation
+        run: npm run build
+
+      - name: Types
+        run: npx tsc --noEmit

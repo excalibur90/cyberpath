@@ -1,0 +1,30 @@
+name: Bug de l'application
+description: L'application plante, affiche une erreur ou ne se comporte pas comme prévu.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⚠️ Ne colle jamais ta clé API, ton mot de passe ou le contenu de `.env.local` dans une issue.
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Que s'est-il passé ?
+      description: Ce que tu as fait, ce que tu attendais, ce qui s'est passé à la place.
+    validations:
+      required: true
+  - type: textarea
+    id: erreur
+    attributes:
+      label: Message d'erreur
+      description: Le message affiché, ou la fin de la sortie du terminal.
+      render: text
+  - type: input
+    id: environnement
+    attributes:
+      label: Environnement
+      description: Système, version de Node.js (`node --version`), navigateur.
+      placeholder: Windows 11, Node 22.11, Chrome 131
+    validations:
+      required: true
