@@ -1,49 +1,91 @@
+<div align="center">
+
 # CyberPath
 
-Application web pour apprendre la cybersécurité pas à pas, jusqu'à vraiment maîtriser les notions : leçons illustrées, quiz adaptatifs, révision espacée, labs, examens blancs, veille automatisée et guide des certifications. Elle tourne sur ton ordinateur et s'utilise aussi depuis ton iPhone.
+**Apprendre la cybersécurité pas à pas, de la licence au premier poste.**
 
-**L'essentiel fonctionne sans IA et ne coûte rien.** L'IA (Claude ou un modèle local) sert seulement de tuteur, quand tu le demandes.
+Une feuille de route complète et une application web gratuite : leçons illustrées, quiz adaptatifs, révision espacée, labs corrigés, examens blancs et veille automatisée. En français, sans abonnement, et l'essentiel fonctionne sans IA.
+
+[![Code : MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
+[![Contenu : CC BY-NC-SA 4.0](https://img.shields.io/badge/contenu-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE-CONTENT.md)
+[![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![CI](https://github.com/excalibur90/cyberpath/actions/workflows/ci.yml/badge.svg)](https://github.com/excalibur90/cyberpath/actions/workflows/ci.yml)
+
+[**Feuille de route**](ROADMAP.md) · [Installer l'application](#installer-lapplication) · [Contribuer](CONTRIBUTING.md)
+
+<img src="docs/images/lecon.webp" alt="Une leçon de CyberPath : texte, sommaire et schéma de séquence ARP" width="860">
+
+</div>
+
+## Trois façons de l'utiliser
+
+| | Pour qui | Comment |
+|---|---|---|
+| 🗺️ **Comme feuille de route** | Tu veux savoir **quoi apprendre et dans quel ordre** | Ouvre [ROADMAP.md](ROADMAP.md) : 5 parcours, 38 modules, objectifs à cocher, exercices pratiques, ressources gratuites et certifications conseillées. Rien à installer. |
+| 📖 **Comme cours** | Tu veux **lire les leçons** | Les 38 leçons sont dans [`src/content/lessons/`](src/content/lessons) et s'affichent directement sur GitHub, schémas compris. |
+| 💻 **Comme application** | Tu veux **t'entraîner et suivre ta progression** | [Installe-la](#installer-lapplication) sur ton ordinateur (5 minutes) : quiz, révision espacée, labs corrigés automatiquement, examens blancs, plan d'étude personnalisé. |
+
+## Pour qui ?
+
+- **Étudiants en licence, BUT ou BTS** : les Fondamentaux partent de zéro (réseau, Linux, Windows, cryptographie, web) et vont jusqu'au niveau attendu en stage.
+- **Étudiants en master ou en école d'ingénieur** : un test de positionnement adaptatif valide ce que tu sais déjà, pour que tu passes ton temps sur ta spécialité.
+- **Personnes en reconversion** : un plan d'étude calculé selon ton temps disponible, et un parcours SOC accessible pour un premier poste.
+- **Enseignants et formateurs** : les leçons, QCM et labs sont réutilisables dans un cours non commercial, en citant la source (voir [la licence du contenu](LICENSE-CONTENT.md)).
+
+## Le programme
+
+```mermaid
+flowchart LR
+    FD["Fondamentaux<br/>10 modules · 77 h"] --> SOC["Défensif / SOC<br/>9 modules · 76 h"]
+    FD --> GRC["GRC<br/>7 modules · 59 h"]
+    FD --> CL["Sécurité du cloud<br/>6 modules · 49 h"]
+    FD -.-> AS["Sécurité applicative<br/>6 modules · 44 h"]
+```
+
+| Parcours | Ce que tu apprends | Métiers visés | Certification cible |
+|---|---|---|---|
+| **Fondamentaux** | Réseaux, protocoles, Linux, Windows et Active Directory, cryptographie, web, identités, Python, menaces, veille | Tous | CompTIA Security+ |
+| **Défensif / SOC** | Journaux, SIEM, phishing, EDR, réseau, forensique, analyse de malware, threat intelligence | Analyste SOC, incident responder, threat hunter | BTL1 |
+| **GRC** | Gouvernance, réglementation (NIS 2, RGPD, DORA), ISO 27001, EBIOS RM, audit, continuité, tiers | Consultant GRC, auditeur, risk manager | ISO 27001 Lead Implementer |
+| **Sécurité du cloud** | IAM, réseau et données, détection, conteneurs et Kubernetes, posture | Ingénieur sécurité cloud | AWS Security Specialty |
+| **Sécurité applicative** | SSDLC, modélisation des menaces, code sûr, tests automatisés, supply chain, API | AppSec, DevSecOps | CSSLP |
+
+Le détail de chaque module (objectifs, notions, exercice, ressources) est dans la [feuille de route](ROADMAP.md).
 
 ## Ce que contient l'application
 
-Cinq espaces, ce qu'on fait chaque jour : **Aujourd'hui**, **Parcours**, **Révision**, **Veille**, **Certifications**. Tout est aussi accessible par la recherche (`Ctrl+K`).
+<table>
+<tr>
+<td width="50%"><img src="docs/images/accueil.webp" alt="Page d'accueil : prochaine étape, test de positionnement, préparation à la certification"></td>
+<td width="50%"><img src="docs/images/lab.webp" alt="Lab SIEM : console de requêtes sur des journaux Windows fictifs"></td>
+</tr>
+<tr>
+<td><img src="docs/images/parcours.webp" alt="Parcours Défensif / SOC et ses modules"></td>
+<td><img src="docs/images/certifications.webp" alt="Catalogue des certifications avec prix et analyses"></td>
+</tr>
+</table>
 
-### Quatre parcours, un module en cinq étapes
-Fondamentaux, Défensif / SOC, GRC, Sécurité du cloud : 32 modules au total. Chaque module suit le même chemin :
+**Chaque module suit le même chemin, en cinq étapes :**
 
-1. **Découvrir** : une leçon rédigée, avec schémas (séquences, flux, architectures), tableaux, exemples concrets et encadrés « À retenir ». Surligne un passage pour le faire expliquer par le tuteur.
-2. **Comprendre** : explique chaque notion avec tes mots (technique de Feynman), sans IA ; le tuteur reste disponible pour aller plus loin.
-3. **Pratiquer** : un exercice guidé, un lab interactif corrigé automatiquement, des ressources gratuites et l'actualité liée au module.
-4. **Valider** : un quiz à 80 % (questions choisies selon tes points faibles), suivi d'une question ouverte que tu compares au corrigé. Ou un **test express** pour valider directement ce que tu sais déjà.
+1. **Découvrir** : une leçon rédigée, avec schémas, tableaux, exemples concrets et encadrés « À retenir ». Tu peux aussi l'écouter (synthèse vocale de l'appareil).
+2. **Comprendre** : explique chaque notion avec tes mots (technique de Feynman).
+3. **Pratiquer** : un exercice guidé, un lab interactif, des ressources gratuites et l'actualité liée au module.
+4. **Valider** : un quiz à 80 % qui cible tes points faibles, puis une question ouverte à comparer au corrigé. Ou un test express si tu maîtrises déjà le sujet.
 5. **Réviser** : des cartes en répétition espacée, reposées juste avant que tu les oublies.
 
-| Parcours | Leçons | QCM | Questions ouvertes | Cartes |
-|---|---|---|---|---|
-| Fondamentaux | 10/10 | 120 | 20 | 86 |
-| Défensif / SOC, GRC, Cloud | en cours de rédaction | banque initiale | | |
+**En chiffres :** 38 leçons · 456 QCM · 76 questions ouvertes · 340 cartes de révision · 20 labs · 11 examens blancs · 43 certifications analysées.
 
-### Ne pas perdre de temps
-- **Test de positionnement adaptatif** : 5 questions par parcours, dont la difficulté s'ajuste à chaque réponse. Les modules sous ton niveau se valident par test express.
-- **Plan d'étude** calculé selon ton objectif et ton temps disponible.
-- **Maîtrise par notion**, mise à jour à chaque réponse, utilisée pour choisir les questions.
-- **Clavier** : 1 à 4 pour répondre, Entrée pour continuer.
+**Et aussi :**
 
-### Examens blancs et labs
-- **Examens blancs** pour 10 certifications (Security+, ISC2 CC, CySA+, SC-200, ISO 27001 LI, EBIOS RM, CISSP, SC-900, AWS Security, CCSK) : chronomètre, domaines pondérés comme l'examen, questions à revoir, score par domaine.
-- **10 labs interactifs** : force brute SSH, événements Windows, en-têtes de phishing, beaconing, politique IAM AWS, pod Kubernetes, analyse de risque EBIOS, en-têtes HTTP, priorisation CVSS/EPSS/KEV, et un générateur infini de sous-réseaux.
+- **Test de positionnement adaptatif** et **plan d'étude** calculé selon ton objectif et ton temps disponible.
+- **20 labs** sur des données fictives réalistes : force brute SSH, chasse dans un SIEM, arbre de processus EDR, chronologie forensique, règle YARA, en-têtes de phishing, politique IAM AWS, fuite de clé CloudTrail, pod Kubernetes, API vulnérable (BOLA), revue de code, workflow GitHub Actions, analyse EBIOS RM, audit ISO 27001…
+- **Examens blancs** chronométrés pour 11 certifications (Security+, ISC2 CC, CySA+, SC-200, ISO 27001 LI, EBIOS RM, CISSP, SC-900, AWS Security, CCSK, CSSLP), avec un score par domaine.
+- **Veille automatisée** : 12 sources fiables (CERT-FR, CNIL, BleepingComputer, SANS ISC…) croisées avec le catalogue CISA KEV, reliées aux modules et priorisées, avec un brief de la semaine.
+- **Guide des certifications** : prix, prérequis, reconnaissance en France et à l'international, comparateur, parcours conseillé par métier.
 
-### Veille automatisée
-12 sources fiables (CERT-FR, CNIL, ZATAZ, Le Monde Informatique, WeLiveSecurity, The Hacker News, BleepingComputer, SANS ISC, Krebs, Google Project Zero…) et le catalogue **CISA KEV**, rafraîchis automatiquement. Sans aucun appel à l'IA :
+## L'IA, seulement si tu le veux
 
-- chaque article est **relié aux modules** concernés et reçoit une **priorité** (gravité, exploitation confirmée, lien avec ton objectif, fraîcheur) ;
-- les CVE citées sont **croisées avec le catalogue KEV** : « exploitation confirmée », usage par des rançongiciels ;
-- une **analyse** par article : pourquoi c'est important, CVE avec liens NVD, réflexes professionnels à appliquer ;
-- un **brief de la semaine** : articles prioritaires, sujets dominants, failles exploitées par éditeur, et une action concrète (le lab ou l'exercice du sujet le plus présent).
-
-### Certifications
-23 certifications avec prix relevés en octobre 2026, filtres, comparateur, analyses comparatives, parcours conseillé par métier et examens blancs.
-
-## L'IA, seulement quand elle est utile
+Tout fonctionne **sans IA et gratuitement**. Un tuteur IA est disponible en option, avec ta propre clé Claude ou un modèle local gratuit (Ollama).
 
 | Usage | Sans IA | Avec IA (facultatif) |
 |---|---|---|
@@ -51,104 +93,57 @@ Fondamentaux, Défensif / SOC, GRC, Sécurité du cloud : 32 modules au total. C
 | Question ouverte | comparaison au corrigé | correction détaillée |
 | Comprendre une notion | explication avec tes mots | tuteur : explications, exercices, simulations d'entretien |
 | Choisir une certification | catalogue et comparateur | conseiller personnalisé |
-| Plus de questions | 12 par module (Fondamentaux) | 12 de plus, à la demande |
+| Plus de questions | 9 à 16 par module | 12 de plus, à la demande |
 
-Coût indicatif avec le profil Équilibré : environ **0,02 $ par message** au tuteur (Sonnet 5.5), moins d'un centime par correction (Haiku 5.5). Le cache de prompt réduit le coût des conversations, un **budget mensuel** (10 $ par défaut) bloque les appels au-delà, et chaque bouton payant affiche son coût estimé.
+Avec Claude, compte environ 0,02 $ par message au tuteur. Un **budget mensuel** (10 $ par défaut) bloque les appels au-delà, et chaque bouton payant affiche son coût estimé. Avec Ollama, tout reste gratuit et sur ta machine.
 
-## Installation
+## Installer l'application
 
-Prérequis : Node.js 20 ou plus récent.
+Prérequis : [Node.js](https://nodejs.org/) 20 ou plus récent, et [Git](https://git-scm.com/).
 
 ```bash
+git clone https://github.com/excalibur90/cyberpath.git
+cd cyberpath
 npm install
-cp .env.example .env.local
-```
-
-L'IA est facultative. Pour l'activer :
-
-- **Claude** : crée une clé sur la console Anthropic, fixe une limite de dépense mensuelle, puis colle-la dans `.env.local` (`ANTHROPIC_API_KEY=…`). La clé n'est jamais saisie dans l'interface.
-- **IA locale gratuite (Ollama)** : installe Ollama, télécharge un modèle (`ollama pull qwen3:8b`, 16 Go de RAM conseillés), puis choisis « IA locale » dans Paramètres.
-
-## Lancer l'application
-
-```bash
 npm run build
 npm start
 ```
 
-Puis ouvre http://127.0.0.1:3000. Pour développer, `npm run dev` recharge l'application à chaque modification.
+Puis ouvre http://127.0.0.1:3000. Indique ton objectif, ta situation et ton rythme : l'application te propose un plan d'étude.
 
-### Démarrage automatique (Windows)
+Pour développer, `npm run dev` recharge l'application à chaque modification.
 
-Pour que CyberPath se lance tout seul, sans fenêtre, à chaque ouverture de session :
+**Activer le tuteur IA (facultatif)** : copie `.env.example` en `.env.local`, puis :
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\install-autostart.ps1
-```
+- **Claude** : crée une clé sur la [console Anthropic](https://console.anthropic.com/), fixe une limite de dépense, et colle-la dans `.env.local` (`ANTHROPIC_API_KEY=…`). Ne commite jamais ce fichier, il est ignoré par git.
+- **IA locale gratuite** : installe [Ollama](https://ollama.com/), télécharge un modèle (`ollama pull qwen3:8b`, 16 Go de RAM conseillés), puis choisis « IA locale » dans Paramètres.
 
-Le script de démarrage ne fait rien si l'application tourne déjà, et recompile automatiquement si le code a changé depuis la dernière fois. Ses messages sont dans `data\server.log`.
+Démarrage automatique sous Windows, accès depuis un téléphone, sauvegardes : voir le [guide d'installation détaillé](docs/installation.md).
 
-| Pour | Commande |
-|---|---|
-| Lancer maintenant en arrière-plan | `powershell -ExecutionPolicy Bypass -File scripts\start-cyberpath.ps1` |
-| Arrêter | `powershell -ExecutionPolicy Bypass -File scripts\stop-cyberpath.ps1` |
-| Désactiver le démarrage automatique | `powershell -ExecutionPolicy Bypass -File scripts\uninstall-autostart.ps1` |
+## Tes données restent chez toi
 
-## Sur iPhone
+Pas de compte, pas de serveur distant, pas de suivi. Ta progression, tes paramètres et le cache de la veille sont enregistrés sur ton ordinateur, dans le dossier `data/` (ignoré par git), avec une sauvegarde automatique quotidienne. Le serveur n'écoute que sur `127.0.0.1`. Les seuls appels externes sont les flux de veille et, si tu l'actives, l'IA.
 
-Le serveur n'écoute que sur ta machine. Pour l'ouvrir depuis ton iPhone, le plus simple et le plus sûr est **Tailscale** : un réseau privé chiffré entre tes appareils, gratuit pour un usage personnel, qui fournit une adresse HTTPS valide. Rien n'est exposé sur Internet.
+Les choix de sécurité de l'application sont détaillés dans [SECURITY.md](SECURITY.md).
 
-1. Installe Tailscale sur ton ordinateur et sur ton iPhone (App Store), et connecte-toi avec le même compte.
-2. Dans la console Tailscale, active **MagicDNS** et **HTTPS Certificates** (section DNS).
-3. Dans `.env.local`, définis un mot de passe : `APP_PASSWORD=…` (protection supplémentaire, conseillée).
-4. Lance l'application (`npm run build` puis `npm start`), puis dans un autre terminal :
+## Contribuer
 
-   ```bash
-   tailscale serve --bg 3000
-   ```
+Une erreur dans une leçon, un QCM ambigu, une ressource à ajouter, un lab à proposer ? Toutes les contributions sont bienvenues, même petites :
 
-   La commande affiche l'adresse, du type `https://mon-pc.tail1234.ts.net`.
-5. Sur l'iPhone, ouvre cette adresse dans Safari, connecte-toi, puis **Partager → Sur l'écran d'accueil**. CyberPath s'ouvre alors en plein écran, comme une application, avec une barre d'onglets en bas.
+- 🐛 [Signaler une erreur dans le contenu](https://github.com/excalibur90/cyberpath/issues/new?template=erreur-contenu.yml)
+- 💡 [Proposer une idée](https://github.com/excalibur90/cyberpath/issues/new?template=suggestion.yml)
+- 🛠️ Lire le [guide de contribution](CONTRIBUTING.md) : structure du contenu, règles de rédaction des QCM, vérifications automatiques.
 
-À savoir :
+Si CyberPath t'aide, une ⭐ sur le dépôt aide d'autres étudiants à le trouver.
 
-- ta progression est la même sur l'ordinateur et sur l'iPhone (elle est enregistrée sur l'ordinateur) ;
-- l'ordinateur doit être allumé et connecté ; `tailscale serve --bg` reste actif après un redémarrage, et avec le démarrage automatique (ci-dessus) l'application se relance seule ;
-- pour arrêter le partage : `tailscale serve reset`.
+## Licence
 
-## Tes données
+- **Code** : [MIT](LICENSE). Tu peux le réutiliser librement.
+- **Contenu pédagogique** (leçons, questions, cartes, labs, examens, parcours, analyses) : [CC BY-NC-SA 4.0](LICENSE-CONTENT.md). Tu peux l'utiliser, le partager et l'adapter gratuitement, en citant CyberPath, sans usage commercial et sous la même licence.
 
-Tout reste sur ton ordinateur, dans le dossier `data/` (ignoré par git) : progression, paramètres, questions supplémentaires générées, cache de la veille, historique des dépenses IA.
+## Avertissements
 
-La progression est sauvegardée automatiquement dans `data/backups/` : une copie par jour (30 jours conservés) et une copie de sécurité avant toute action qui la ferait baisser (réinitialisation, import, restauration). Dans **Paramètres**, tu peux ajouter un dossier de copie (OneDrive, clé USB…) pour survivre à une panne du disque, sauvegarder à la demande et restaurer une copie.
-
-## Sécurité
-
-- Le serveur n'écoute que sur `127.0.0.1`. L'accès depuis le téléphone passe par Tailscale, chiffré et limité à tes appareils.
-- Mot de passe facultatif (`APP_PASSWORD`) : cookie de session `HttpOnly`, `SameSite=Lax` et `Secure` en HTTPS, comparaison à temps constant, limitation des essais, aucune redirection ouverte.
-- Les routes API refusent les requêtes venant d'autres sites (protection CSRF), ce qui empêche une page web d'utiliser tes crédits d'API.
-- Toutes les entrées sont validées (schémas Zod) et les identifiants vérifiés contre le catalogue (pas de traversée de répertoire).
-- Les schémas des leçons sont rendus en mode strict, et le contenu des flux de veille n'est jamais interprété comme du HTML.
-- La clé API reste dans `.env.local`, jamais dans l'interface ni dans le dépôt. L'adresse d'Ollama doit pointer vers la machine locale.
-
-## Faire évoluer le contenu
-
-| Quoi | Où |
-|---|---|
-| Leçons (Markdown, schémas Mermaid, encadrés `> [!TIP]`) | `src/content/lessons/<module>.md` |
-| QCM, questions ouvertes et cartes de chaque module | `src/data/content/<parcours>.ts` |
-| Parcours et modules | `src/data/tracks.ts` |
-| Certifications, prix, analyses comparatives | `src/data/certifications.ts` |
-| Examens blancs | `src/data/exams.ts` |
-| Labs interactifs | `src/data/labs.ts` |
-| Test de positionnement | `src/data/diagnostic.ts` |
-| Sources de veille, rattachement aux modules, réflexes | `src/data/veille.ts`, `src/data/reflexes.ts` |
-| Priorité et brief de la veille | `src/lib/digest.ts` |
-| Moteur pédagogique (maîtrise, révision espacée, plan) | `src/lib/learning.ts` |
-| Modèles et coûts de l'IA | `src/lib/pricing.ts`, `src/lib/ai/prompts.ts` |
-
-Dans `src/data/content`, les identifiants des questions et des cartes dépendent de leur position : on ajoute toujours à la fin d'une liste, pour ne pas perdre l'historique de révision. On peut en revanche réécrire le texte des options d'un QCM sans rien perdre.
-
-Les quatre options d'un QCM doivent avoir une longueur et une forme comparables, avec des erreurs fréquentes comme distracteurs : la bonne réponse ne doit pas se deviner parce qu'elle est la plus longue ou la plus nuancée. `npm run check:qcm` le vérifie sur toute la banque, le test de positionnement et les labs.
-
-Les prix des certifications changent souvent : vérifie-les sur les sites officiels et mets à jour `PRICES_CHECKED_ON`.
+- Le contenu est pédagogique. Les techniques d'attaque y sont expliquées pour **comprendre, détecter et corriger** : ne les teste que sur tes propres machines ou sur des plateformes prévues pour ça (TryHackMe, Hack The Box, Root-Me, PortSwigger Academy).
+- Les labs utilisent des **données fictives** : adresses IP de documentation, faux comptes, fausses clés d'accès et code volontairement vulnérable.
+- Les prix des certifications changent souvent : vérifie-les sur le site officiel avant d'acheter.
+- CyberPath n'est affilié à aucun éditeur ni organisme de certification. Les marques citées appartiennent à leurs propriétaires.

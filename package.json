@@ -2,12 +2,33 @@
   "name": "cyberpath",
   "version": "0.1.0",
   "private": true,
+  "description": "Apprendre la cybersécurité pas à pas : feuille de route, leçons, quiz adaptatifs, révision espacée, labs et examens blancs.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/excalibur90/cyberpath.git"
+  },
+  "keywords": [
+    "cybersecurite",
+    "cybersecurity",
+    "roadmap",
+    "soc",
+    "grc",
+    "cloud-security",
+    "appsec",
+    "education",
+    "francais"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "next dev -H 127.0.0.1",
     "build": "next build",
     "start": "next start -H 127.0.0.1",
     "lint": "eslint",
-    "check:qcm": "node scripts/check-qcm.mjs"
+    "check:qcm": "node scripts/check-qcm.mjs",
+    "docs:roadmap": "node scripts/generate-roadmap.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.133.0",

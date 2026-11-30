@@ -1,0 +1,29 @@
+name: Suggestion
+description: Une idée de module, de lab, de ressource ou de fonctionnalité.
+title: "[Idée] "
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type de suggestion
+      options:
+        - Nouvelle ressource gratuite
+        - Nouveau lab
+        - Nouveau module ou parcours
+        - Fonctionnalité de l'application
+        - Autre
+    validations:
+      required: true
+  - type: textarea
+    id: idee
+    attributes:
+      label: Ton idée
+      description: Ce que tu proposes, et à qui cela servirait.
+    validations:
+      required: true
+  - type: textarea
+    id: contexte
+    attributes:
+      label: Contexte (facultatif)
+      description: Liens, exemples, ce que tu as essayé.

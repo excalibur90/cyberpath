@@ -1,0 +1,46 @@
+name: Erreur dans le contenu
+description: Une erreur, une imprécision ou une formulation confuse dans une leçon, un QCM, une carte ou un lab.
+title: "[Contenu] "
+labels: [documentation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci ! Chaque correction aide tous les étudiants qui utilisent CyberPath.
+  - type: dropdown
+    id: type
+    attributes:
+      label: Où se trouve l'erreur ?
+      options:
+        - Leçon
+        - QCM
+        - Question ouverte
+        - Carte de révision
+        - Lab
+        - Examen blanc
+        - Certification (prix, prérequis, analyse)
+        - Feuille de route
+        - Autre
+    validations:
+      required: true
+  - type: input
+    id: module
+    attributes:
+      label: Module concerné
+      description: Le nom ou l'identifiant du module (par exemple « fd-reseau » ou « Réseaux, modèles, adressage et routage »).
+    validations:
+      required: true
+  - type: textarea
+    id: extrait
+    attributes:
+      label: Le passage en question
+      description: Copie la phrase, la question ou l'option concernée.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Ce qui devrait être écrit
+      description: Ta proposition de correction et, si possible, une source (documentation officielle, RFC, norme, article de loi…).
+    validations:
+      required: true

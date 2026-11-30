@@ -47,3 +47,14 @@ next-env.d.ts
 # fichiers générés pour les assistants de code
 AGENTS.md
 CLAUDE.md
+
+# clés et certificats (ne jamais les commiter)
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+
+# paramètres locaux des assistants de code
+.claude/settings.local.json
