@@ -6,14 +6,21 @@ import { useProgress } from "@/components/ProgressProvider";
 import { btn } from "@/components/ui";
 import { certifications, flagships } from "@/data/certifications";
 import { getTrack } from "@/data/tracks";
-import type { Goal, Profile } from "@/lib/types";
+import { STUDY_LEVEL_LABEL, type Goal, type Profile, type StudyLevel } from "@/lib/types";
 
 const GOALS: { id: Goal; title: string; text: string }[] = [
   { id: "soc", title: "Analyste SOC", text: "Détecter, investiguer et répondre aux incidents. Très recherché en France." },
   { id: "grc", title: "Consultant GRC", text: "ISO 27001, EBIOS RM, NIS2, audit : piloter la sécurité et la conformité." },
   { id: "cloud", title: "Sécurité du cloud", text: "Sécuriser AWS, Azure et Kubernetes." },
   { id: "appsec", title: "Sécurité applicative", text: "Développement sécurisé, DevSecOps, API : construire des logiciels sûrs." },
-  { id: "explorer", title: "Je ne sais pas encore", text: "Explorer les trois spécialités avant de choisir." },
+  { id: "explorer", title: "Je ne sais pas encore", text: "Explorer les spécialités avant de choisir." },
+];
+
+const STUDY_LEVELS: { id: StudyLevel; text: string }[] = [
+  { id: "licence", text: "Tu découvres la cybersécurité : les leçons partent de la base." },
+  { id: "master", text: "Tu as les bases : le test de positionnement te fera sauter ce que tu maîtrises." },
+  { id: "reconversion", text: "Tu viens d'un autre domaine : commence par les Fondamentaux, à ton rythme." },
+  { id: "pro", text: "Développeur, administrateur ou technicien : vise directement ta spécialité." },
 ];
 
 const HOURS = [3, 5, 8, 12, 20];
@@ -33,6 +40,7 @@ export default function WelcomePage() {
   const [step, setStep] = useState(0);
   const [firstName, setFirstName] = useState(progress.profile?.firstName ?? "");
   const [goal, setGoal] = useState<Goal | null>(progress.profile?.goal ?? null);
+  const [studyLevel, setStudyLevel] = useState<StudyLevel | undefined>(progress.profile?.studyLevel);
   const [hours, setHours] = useState(progress.profile?.hoursPerWeek ?? 5);
   const [budget, setBudget] = useState(progress.profile?.certBudgetEur ?? 300);
 
@@ -41,6 +49,7 @@ export default function WelcomePage() {
     const profile: Profile = {
       firstName: firstName.trim() || undefined,
       goal,
+      studyLevel,
       hoursPerWeek: hours,
       certBudgetEur: budget,
       startedAt: progress.profile?.startedAt ?? new Date().toISOString(),
@@ -92,6 +101,22 @@ export default function WelcomePage() {
             ))}
           </ul>
         </>
+      ),
+    },
+    {
+      title: "Où en es-tu ?",
+      text: "Le tuteur adapte ses explications à ta situation. Facultatif, modifiable à tout moment.",
+      body: (
+        <ul className="flex flex-col gap-2">
+          {STUDY_LEVELS.map((l) => (
+            <li key={l.id}>
+              <button onClick={() => setStudyLevel(studyLevel === l.id ? undefined : l.id)} aria-pressed={studyLevel === l.id} className={option(studyLevel === l.id)}>
+                <span className="font-medium">{STUDY_LEVEL_LABEL[l.id]}</span>
+                <span className="mt-0.5 block text-muted">{l.text}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
       ),
     },
     {

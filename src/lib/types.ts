@@ -144,9 +144,20 @@ export interface CardState {
 
 export type Goal = "soc" | "grc" | "cloud" | "appsec" | "explorer";
 
+/** Situation de l'apprenant : sert à adapter les explications du tuteur et les conseils de certification. */
+export type StudyLevel = "licence" | "master" | "reconversion" | "pro";
+
+export const STUDY_LEVEL_LABEL: Record<StudyLevel, string> = {
+  licence: "Licence, BUT ou BTS",
+  master: "Master ou école d'ingénieur",
+  reconversion: "Reconversion ou autodidacte",
+  pro: "Déjà en poste dans l'informatique",
+};
+
 export interface Profile {
   firstName?: string;
   goal: Goal;
+  studyLevel?: StudyLevel;
   hoursPerWeek: number;
   certBudgetEur: number;
   startedAt: string;

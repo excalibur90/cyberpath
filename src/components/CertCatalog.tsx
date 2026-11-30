@@ -332,7 +332,7 @@ export function CertCatalog() {
           kind="advisor"
           suggestions={[
             "Je vise un poste d'analyste SOC en France avec 500 € de budget : quel plan sur 12 mois ?",
-            "Je veux devenir consultant GRC : par quoi commencer en sortie de Master 2 ?",
+            "Je veux devenir consultant GRC : par quoi commencer en sortie de licence ?",
             "Security+ ou BTL1 en premier, vu ma progression actuelle ?",
           ]}
         />
