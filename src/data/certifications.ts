@@ -68,7 +68,7 @@ export const certifications: Certification[] = [
     forWhom: "Pour une première certification rapide, ou pour viser ensuite le CISSP.",
     pros: ["Rapide à préparer", "Ouvre la voie vers le CISSP", "Prix d'entrée bas"],
     cons: [
-      "Niveau très basique pour un Master 2",
+      "Niveau très basique si tu as déjà un bac+3 en informatique",
       "Faible valeur différenciante sur un CV",
       "Plus de version gratuite depuis mai 2026",
     ],
@@ -614,7 +614,7 @@ export const certifications: Certification[] = [
     why: "L'équivalent « cloud » du CISSP : architecture, données, conformité et opérations dans le cloud.",
     forWhom: "Architectes et responsables sécurité cloud expérimentés.",
     pros: ["Très reconnue", "Indépendante des fournisseurs"],
-    cons: ["Exige de l'expérience", "Pas une priorité en sortie de Master"],
+    cons: ["Exige de l'expérience", "Pas une priorité en sortie d'études"],
     url: "https://www.isc2.org/certifications/ccsp",
   },
   // ───────────── Ajouts d'octobre 2026 : socle ─────────────
@@ -674,7 +674,7 @@ export const certifications: Certification[] = [
     forWhom: "Ceux qui visent l'écosystème ISC2 et le CISSP, ou un poste d'administrateur sécurité.",
     pros: [
       "Reconnue à l'international, notamment dans le secteur public",
-      "Ton master peut compter comme expérience",
+      "Un diplôme en informatique peut compter comme expérience",
       "Bon tremplin vers le CISSP",
     ],
     cons: [
@@ -1297,7 +1297,7 @@ export const comparisons: Comparison[] = [
     certIds: ["security-plus", "isc2-cc", "google-cyber", "network-plus"],
     question: "Laquelle prendre pour valider le socle ?",
     analysis: [
-      "ISC2 CC est la plus rapide et la moins chère, mais son niveau est très basique pour un Master 2. Elle ne te différenciera pas, surtout depuis la fin de la version gratuite.",
+      "ISC2 CC est la plus rapide et la moins chère, mais son niveau est très basique dès que tu as un bac+3 en informatique. Elle ne te différenciera pas, surtout depuis la fin de la version gratuite.",
       "Le Google Cybersecurity Certificate est très pédagogique (Linux, SQL, Python, SIEM). En revanche, sans examen surveillé, sa valeur de preuve est faible.",
       "Security+ coûte plus cher, mais c'est la seule des quatre qui pèse vraiment sur un CV, surtout à l'international. Elle oblige aussi à revoir tout le socle de façon structurée.",
       "Network+ ne vaut le coup que si tu vises un poste très orienté réseau. Sinon, apprends le réseau ici et certifie directement Security+.",
@@ -1344,7 +1344,7 @@ export const comparisons: Comparison[] = [
       "Ces trois formations coûtent 2 300 à 3 800 € HT. Pour un étudiant, l'idéal est qu'un employeur ou un stage les finance. Sinon, regarde les financements CPF et OPCO.",
     ],
     verdict:
-      "En sortie de Master : apprends ISO 27001 et EBIOS RM ici, puis passe Lead Implementer (ou Lead Auditor si tu vises l'audit) dès qu'un financement est possible. Ajoute EBIOS RM si tu vises le secteur public ou la défense.",
+      "En sortie d'études : apprends ISO 27001 et EBIOS RM ici, puis passe Lead Implementer (ou Lead Auditor si tu vises l'audit) dès qu'un financement est possible. Ajoute EBIOS RM si tu vises le secteur public ou la défense.",
   },
   {
     id: "management",
@@ -1399,7 +1399,7 @@ export const comparisons: Comparison[] = [
       "EBIOS RM reste précieuse en France, mais inconnue ailleurs : pour l'international, ISO 27005 couvre le même besoin.",
     ],
     verdict:
-      "En sortie de Master : ISO 27001 Lead Implementer d'abord. Ensuite, CISA si tu vises l'audit, CRISC pour le risque, CIPP/E pour la protection des données. Le CISM vient après quelques années, pour piloter.",
+      "En sortie d'études : ISO 27001 Lead Implementer d'abord. Ensuite, CISA si tu vises l'audit, CRISC pour le risque, CIPP/E pour la protection des données. Le CISM vient après quelques années, pour piloter.",
   },
   {
     id: "nouvelles-specialites",
@@ -1533,9 +1533,9 @@ export const market: {
     },
     {
       title: "Surcotées ou sous-cotées",
-      intro: "Appréciations indicatives, pour un profil défensif ou GRC qui sort de Master 2 :",
+      intro: "Appréciations indicatives, pour un profil défensif ou GRC qui sort d'études (bac+3 à bac+5) :",
       points: [
-        "Surcotées : les certifications d'entrée seules (ISC2 CC, Google Cybersecurity) n'apportent presque rien à un Master 2 ; le CEH est très connu des RH mais peu estimé des équipes techniques, et il est offensif (hors de ce catalogue).",
+        "Surcotées : les certifications d'entrée seules (ISC2 CC, Google Cybersecurity) n'apportent presque rien à un bac+5 ; le CEH est très connu des RH mais peu estimé des équipes techniques, et il est offensif (hors de ce catalogue).",
         "Sous-cotées : SC-200 (peu chère, directement utilisée dans de nombreux SOC), BTL1 (très convaincante en entretien technique), CCSK (indépendante des fournisseurs, n'expire pas), CIPP/E (le profil sécurité + protection des données est rare).",
         "Une certification n'est jamais suffisante seule : projets publiés, write-ups de labs et stage pèsent autant qu'un titre dans un entretien technique.",
       ],

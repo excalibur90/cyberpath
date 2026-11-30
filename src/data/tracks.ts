@@ -5,7 +5,7 @@ const fondamentaux: Track = {
   title: "Fondamentaux",
   tagline: "Le socle sans lequel rien ne tient",
   description:
-    "Réseaux, systèmes, cryptographie, web et identité. Si tu as l'impression de ne pas « vraiment » maîtriser ton Master, c'est ici qu'il faut commencer : chaque module reprend les notions depuis la base jusqu'au niveau attendu en entreprise.",
+    "Réseaux, systèmes, cryptographie, web et identité. Que tu sois en licence, en master ou en reconversion, et même si tu as l'impression de ne pas « vraiment » maîtriser tes cours, c'est ici qu'il faut commencer : chaque module reprend les notions depuis la base jusqu'au niveau attendu en entreprise.",
   jobs: ["Tous les métiers de la cybersécurité"],
   modules: [
     {
@@ -302,7 +302,7 @@ const fondamentaux: Track = {
     },
     {
       title: "Vers l'écosystème ISC2",
-      note: "Un pas vers le CISSP ; ton master peut compter comme année d'expérience.",
+      note: "Un pas vers le CISSP ; un diplôme en informatique peut compter comme année d'expérience.",
       certIds: ["sscp"],
     },
   ],

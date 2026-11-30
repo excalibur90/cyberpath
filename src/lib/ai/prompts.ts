@@ -2,14 +2,14 @@ import "server-only";
 import { certifications, flagships } from "@/data/certifications";
 import { tracks } from "@/data/tracks";
 import { buildPlan, conceptKey } from "@/lib/learning";
-import { LEVEL_LABEL, type Module, type Progress, type Track } from "@/lib/types";
+import { LEVEL_LABEL, STUDY_LEVEL_LABEL, type Module, type Progress, type Track } from "@/lib/types";
 
 /**
  * Le préfixe commun est identique pour toutes les requêtes : il est mis en cache par l'API
  * dans les conversations. Ne pas y insérer de contenu variable (date, prénom…).
  */
 const BASE = `Tu es le tuteur de CyberPath, une plateforme d'apprentissage en cybersécurité.
-Ton élève est en Master 2 Sécurité informatique. Il connaît le vocabulaire mais estime ne pas maîtriser réellement les notions : ton objectif est une compréhension solide et opérationnelle, pas la récitation.
+Ton élève apprend la cybersécurité : étudiant en licence ou en master, en reconversion ou déjà en poste (sa situation est indiquée plus bas). Ton objectif est une compréhension solide et opérationnelle, pas la récitation.
 
 Principes pédagogiques :
 - Adapte-toi à son niveau réel (indiqué plus bas) : ne réexplique pas ce qu'il maîtrise, construis depuis zéro ce qu'il ne maîtrise pas. Le temps de l'élève est précieux.
@@ -33,6 +33,8 @@ function moduleContext(track: Track, module: Module) {
 /** Ce que l'on sait du niveau de l'élève sur ce module : c'est ce qui évite de lui faire perdre son temps. */
 function learnerContext(p: Progress, track: Track, module: Module) {
   const lines: string[] = [];
+  const study = p.profile?.studyLevel;
+  if (study) lines.push(`Situation : ${STUDY_LEVEL_LABEL[study]}.`);
   const lvl = p.diagnostic?.levels?.[track.id];
   if (lvl) lines.push(`Niveau estimé dans ce parcours (test de positionnement) : ${LEVEL_LABEL[lvl]}.`);
   const strong: string[] = [];
@@ -133,7 +135,7 @@ export function advisorSystem(p: Progress) {
     .join("\n");
   const plan = buildPlan(p);
   const profile = p.profile
-    ? `Objectif : ${p.profile.goal}, ${p.profile.hoursPerWeek} h par semaine, budget certifications ${p.profile.certBudgetEur} €. Plan restant estimé : ${plan.weeks} semaines (${Math.round(plan.totalHours)} h).`
+    ? `${p.profile.studyLevel ? `Situation : ${STUDY_LEVEL_LABEL[p.profile.studyLevel]}. ` : ""}Objectif : ${p.profile.goal}, ${p.profile.hoursPerWeek} h par semaine, budget certifications ${p.profile.certBudgetEur} €. Plan restant estimé : ${plan.weeks} semaines (${Math.round(plan.totalHours)} h).`
     : "Profil non renseigné.";
   const catalog = certifications
     .map(
