@@ -36,7 +36,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="min-h-full font-sans">
+      {/* Certaines extensions (ColorZilla…) ajoutent des attributs à <body> avant l'hydratation. */}
+      <body suppressHydrationWarning className="min-h-full font-sans">
         <ProgressProvider>
           <div className="flex min-h-screen flex-col md:flex-row">
             <Nav />
