@@ -2,7 +2,7 @@
 
 # Feuille de route CyberPath
 
-De zéro jusqu'au niveau attendu en entreprise : 5 parcours, 38 modules, environ 305 heures de travail. Chaque module renvoie vers sa leçon complète, lisible directement sur GitHub, sans rien installer.
+De zéro jusqu'au niveau attendu en entreprise : 5 parcours, 39 modules, environ 311 heures de travail. Chaque module renvoie vers sa leçon complète, lisible directement sur GitHub, sans rien installer.
 
 > [!TIP]
 > **Comment utiliser cette page.** Commence toujours par les **Fondamentaux**, puis choisis **une** spécialité selon le métier visé.
@@ -16,7 +16,7 @@ flowchart LR
     FD["Fondamentaux<br/>10 modules · 77 h"]
     soc["Défensif / SOC<br/>9 modules · 76 h"]
     FD --> soc
-    grc["GRC – Gouvernance, risques, conformité<br/>7 modules · 59 h"]
+    grc["GRC – Gouvernance, risques, conformité<br/>8 modules · 65 h"]
     FD --> grc
     cloud["Sécurité du cloud<br/>6 modules · 49 h"]
     FD --> cloud
@@ -28,7 +28,7 @@ flowchart LR
 |---|---|---|---|---|
 | [Fondamentaux](#fondamentaux) | 10 | 77 h | Tous les métiers de la cybersécurité | [CompTIA Security+](https://www.comptia.org/certifications/security) |
 | [Défensif / SOC](#défensif--soc) | 9 | 76 h | Analyste SOC N1/N2/N3, Incident responder (CSIRT/CERT), Threat hunter, Analyste forensique | [Blue Team Level 1 (BTL1)](https://www.securityblue.team/certifications/blue-team-level-1) |
-| [GRC – Gouvernance, risques, conformité](#grc--gouvernance-risques-conformité) | 7 | 59 h | Consultant GRC, Auditeur sécurité, Risk manager, RSSI / adjoint RSSI, Chargé de conformité | [ISO/IEC 27001 Lead Implementer](https://pecb.com/fr/education-and-certification-for-individuals/iso-iec-27001) |
+| [GRC – Gouvernance, risques, conformité](#grc--gouvernance-risques-conformité) | 8 | 65 h | Consultant GRC, Auditeur sécurité, Risk manager, RSSI / adjoint RSSI, Chargé de conformité | [ISO/IEC 27001 Lead Implementer](https://pecb.com/fr/education-and-certification-for-individuals/iso-iec-27001) |
 | [Sécurité du cloud](#sécurité-du-cloud) | 6 | 49 h | Ingénieur sécurité cloud, Analyste SOC cloud, Consultant sécurité cloud, DevSecOps | [AWS Certified Security – Specialty](https://aws.amazon.com/certification/certified-security-specialty/) |
 | [Sécurité applicative et DevSecOps](#sécurité-applicative-et-devsecops) *(spécialité complémentaire)* | 6 | 44 h | Ingénieur sécurité applicative (AppSec), Ingénieur DevSecOps, Security champion, Consultant sécurité du développement | [Certified Secure Software Lifecycle Professional (CSSLP)](https://www.isc2.org/certifications/csslp) |
 
@@ -43,7 +43,7 @@ Les prix des certifications ont été relevés en octobre 2026 : vérifie-les to
 | **Reconversion, autodidacte** | Compte 5 à 8 heures par semaine. Les Fondamentaux d'abord, puis le parcours SOC, le plus accessible pour un premier poste. |
 | **Déjà en poste (dev, admin, technicien)** | Survole les Fondamentaux pour combler les trous, puis va directement à la spécialité proche de ton métier : AppSec pour un développeur, Cloud ou SOC pour un administrateur. |
 
-Durée totale : environ 77 h pour les Fondamentaux, puis 76 h (Défensif / SOC), 59 h (GRC – Gouvernance, risques, conformité), 49 h (Sécurité du cloud) ou 44 h (Sécurité applicative et DevSecOps). À 5 heures par semaine, les Fondamentaux et une spécialité prennent 6 à 7 mois.
+Durée totale : environ 77 h pour les Fondamentaux, puis 76 h (Défensif / SOC), 65 h (GRC – Gouvernance, risques, conformité), 49 h (Sécurité du cloud) ou 44 h (Sécurité applicative et DevSecOps). À 5 heures par semaine, les Fondamentaux et une spécialité prennent 6 à 7 mois.
 
 ## Fondamentaux
 
@@ -603,7 +603,8 @@ Comprendre ce que fait un échantillon pour en extraire des détections.
 | 4 | [Analyse de risques : ISO 27005 et EBIOS RM](src/content/lessons/grc-risques.md) | Intermédiaire | 12 h | Analyse de risque d'une clinique |
 | 5 | [Audit et contrôle](src/content/lessons/grc-audit.md) | Intermédiaire | 8 h | Classer les constats d'un audit ISO 27001 |
 | 6 | [Continuité d'activité et gestion de crise](src/content/lessons/grc-continuite.md) | Avancé | 8 h | Rançongiciel : les objectifs de reprise sont-ils tenus ? |
-| 7 | [Tiers, indicateurs et pilotage](src/content/lessons/grc-tiers.md) | Avancé | 6 h | – |
+| 7 | [Cycle de vie et effacement des données](src/content/lessons/grc-donnees.md) | Intermédiaire | 6 h | – |
+| 8 | [Tiers, indicateurs et pilotage](src/content/lessons/grc-tiers.md) | Avancé | 6 h | – |
 
 <details>
 <summary><strong>Fondamentaux de la gouvernance</strong> · Débutant · 5 h</summary>
@@ -751,6 +752,32 @@ Préparer l'entreprise à survivre à une cyberattaque majeure.
 
 - [ANSSI – Organiser un exercice de gestion de crise cyber](https://cyber.gouv.fr/publications/organiser-un-exercice-de-gestion-de-crise-cyber) · doc, gratuit
 - [ANSSI – Publications sur la gestion de crise](https://cyber.gouv.fr/publications) · doc, gratuit
+
+</details>
+
+<details>
+<summary><strong>Cycle de vie et effacement des données</strong> · Intermédiaire · 6 h</summary>
+
+Classer, ne garder que le nécessaire, puis effacer de façon irréversible et le prouver.
+
+📖 **Leçon :** [src/content/lessons/grc-donnees.md](src/content/lessons/grc-donnees.md)
+
+**Objectifs : à la fin, tu sais…**
+
+- [ ] Placer les mesures de sécurité à chaque étape du cycle de vie de la donnée
+- [ ] Fixer des niveaux de classification et des durées de conservation
+- [ ] Choisir entre Clear, Purge et Destroy selon le NIST SP 800-88
+- [ ] Effacer correctement un disque dur, un SSD, un smartphone et des données dans le cloud
+- [ ] Encadrer une destruction par un prestataire et en conserver la preuve
+
+**Notions clés :** Cycle de vie de la donnée · Classification et marquage · Durées de conservation · Supprimer n'est pas effacer · NIST SP 800-88 : Clear, Purge, Destroy · HDD, SSD et appareils mobiles · Effacement cryptographique · Destruction physique et certificat
+
+**Exercice pratique :** Rédige la procédure de fin de vie du parc d'une PME (80 portables à SSD, 2 serveurs, 3 copieurs loués, des données sur AWS) : niveau d'effacement par support, outils, vérification, preuves conservées et clauses à prévoir avec le prestataire.
+
+**Ressources :**
+
+- [NIST SP 800-88 Rev. 2 – Guidelines for Media Sanitization](https://csrc.nist.gov/pubs/sp/800/88/r2/final) · doc, gratuit
+- [CNIL – Encadrer la maintenance et la destruction des données](https://www.cnil.fr/fr/securite-encadrer-la-maintenance-et-la-destruction-des-donnees) · doc, gratuit
 
 </details>
 
@@ -1190,7 +1217,7 @@ CompTIA Security+ · ISC2 Certified in Cybersecurity (CC) · CompTIA CySA+ · Mi
 
 | Leçons | QCM | Questions ouvertes | Cartes de révision | Labs | Examens blancs | Certifications analysées |
 |---|---|---|---|---|---|---|
-| 38 | 456 | 76 | 340 | 20 | 11 | 43 |
+| 39 | 467 | 78 | 353 | 20 | 11 | 43 |
 
 ---
 

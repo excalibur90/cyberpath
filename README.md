@@ -21,8 +21,8 @@ Une feuille de route complète et une application web gratuite : leçons illustr
 
 | | Pour qui | Comment |
 |---|---|---|
-| 🗺️ **Comme feuille de route** | Tu veux savoir **quoi apprendre et dans quel ordre** | Ouvre [ROADMAP.md](ROADMAP.md) : 5 parcours, 38 modules, objectifs à cocher, exercices pratiques, ressources gratuites et certifications conseillées. Rien à installer. |
-| 📖 **Comme cours** | Tu veux **lire les leçons** | Les 38 leçons sont dans [`src/content/lessons/`](src/content/lessons) et s'affichent directement sur GitHub, schémas compris. |
+| 🗺️ **Comme feuille de route** | Tu veux savoir **quoi apprendre et dans quel ordre** | Ouvre [ROADMAP.md](ROADMAP.md) : 5 parcours, 39 modules, objectifs à cocher, exercices pratiques, ressources gratuites et certifications conseillées. Rien à installer. |
+| 📖 **Comme cours** | Tu veux **lire les leçons** | Les 39 leçons sont dans [`src/content/lessons/`](src/content/lessons) et s'affichent directement sur GitHub, schémas compris. |
 | 💻 **Comme application** | Tu veux **t'entraîner et suivre ta progression** | [Installe-la](#installer-lapplication) sur ton ordinateur (5 minutes) : quiz, révision espacée, labs corrigés automatiquement, examens blancs, plan d'étude personnalisé. |
 
 ## Pour qui ?
@@ -37,7 +37,7 @@ Une feuille de route complète et une application web gratuite : leçons illustr
 ```mermaid
 flowchart LR
     FD["Fondamentaux<br/>10 modules · 77 h"] --> SOC["Défensif / SOC<br/>9 modules · 76 h"]
-    FD --> GRC["GRC<br/>7 modules · 59 h"]
+    FD --> GRC["GRC<br/>8 modules · 65 h"]
     FD --> CL["Sécurité du cloud<br/>6 modules · 49 h"]
     FD -.-> AS["Sécurité applicative<br/>6 modules · 44 h"]
 ```
@@ -73,7 +73,7 @@ Le détail de chaque module (objectifs, notions, exercice, ressources) est dans 
 4. **Valider** : un quiz à 80 % qui cible tes points faibles, puis une question ouverte à comparer au corrigé. Ou un test express si tu maîtrises déjà le sujet.
 5. **Réviser** : des cartes en répétition espacée, reposées juste avant que tu les oublies.
 
-**En chiffres :** 38 leçons · 456 QCM · 76 questions ouvertes · 340 cartes de révision · 20 labs · 11 examens blancs · 43 certifications analysées.
+**En chiffres :** 39 leçons · 467 QCM · 78 questions ouvertes · 353 cartes de révision · 20 labs · 11 examens blancs · 43 certifications analysées.
 
 **Et aussi :**
 
