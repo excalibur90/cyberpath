@@ -31,7 +31,7 @@
     "docs:roadmap": "node scripts/generate-roadmap.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.133.0",
+    "@anthropic-ai/sdk": "^1.14.0",
     "fast-xml-parser": "^5.11.2",
     "lucide-react": "1.47.0",
     "mermaid": "^11.17.2",
